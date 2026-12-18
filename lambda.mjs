@@ -1,5 +1,8 @@
 import { route } from './router.mjs';
 export async function handler(event){
+ if(!event.requestContext&&event.source==='aws.events'&&event['detail-type']==='Scheduled Event'){
+  const {refreshDemoFeed}=await import('./demo-feed.mjs');return refreshDemoFeed();
+ }
  // Direct IAM-authorized console invocation only; HTTP cannot trigger seeding.
  if(!event.requestContext&&event.action==='seed-demo'){
   const { seedDemo }=await import('./seed-data.mjs');

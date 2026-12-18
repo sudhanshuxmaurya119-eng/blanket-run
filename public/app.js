@@ -17,6 +17,7 @@ function render(){
   for(const [id,list,key]of[['stock',data.supplies,'available'],['need',data.shelters,'needed'],['reserved',data.shelters,'reserved'],['delivered',data.shelters,'delivered']])$(id).textContent=list.reduce((a,x)=>a+x[key],0);
   $('mode').textContent=data.mode;
   $('cloud-access').hidden=!data.writeAuthRequired;
+  $('open-access').hidden=!data.writeAuthRequired;$('cloud-preview-notice').hidden=!data.writeAuthRequired;
   $('connection').textContent=data.writeAuthRequired?'AWS cloud inventory connected':'DynamoDB Local connected';
   $('sync-time').textContent=`Synced ${new Date(data.fetchedAt).toLocaleTimeString()}`;
   const records=[...data.supplies,...data.shelters],freshCount=records.filter(isFresh).length;
@@ -53,6 +54,7 @@ async function change(id,action){if(busy)return;busy=true;render();try{await api
 $('supply').addEventListener('change',updateShelters);$('shelter').addEventListener('change',updateLimit);
 $('refresh').addEventListener('click',()=>load().then(()=>message('Board refreshed.')).catch(e=>message(e.message,true)));
 $('pickup-filter').addEventListener('change',()=>{if(data)renderPickups();});
+$('open-access').addEventListener('click',()=>{$('cloud-access').scrollIntoView({behavior:'smooth'});$('access-key').focus({preventScroll:true});});
 $('report-entity').addEventListener('change',selectReport);
 $('report-form').addEventListener('submit',async event=>{
  event.preventDefault();if(busy||!selectedReport)return;busy=true;$('report-button').disabled=true;

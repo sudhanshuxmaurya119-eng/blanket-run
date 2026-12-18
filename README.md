@@ -2,7 +2,7 @@
 
 A Winter Hacks project started December 19, 2026. Blanket Run helps a winter donation coordinator turn available essentials into a feasible volunteer run: **carrying capacity + time budget + fresh shelter reports → an explained allocation → atomic reservations → per-stop delivery tracking**.
 
-[Public source](https://github.com/sudhanshuxmaurya119-eng/blanket-run) · [Demo script](docs/DEMO-SCRIPT.md) · [Validation](docs/VALIDATION.md) · [AWS deployment draft](docs/AWS-DEPLOYMENT.md)
+[Live AWS demo](https://iw1rpxjq9b.execute-api.ap-south-1.amazonaws.com/) · [Public source](https://github.com/sudhanshuxmaurya119-eng/blanket-run) · [Demo script](docs/DEMO-SCRIPT.md) · [Validation](docs/VALIDATION.md) · [AWS deployment draft](docs/AWS-DEPLOYMENT.md)
 
 ## The problem and the working feature
 
@@ -44,11 +44,15 @@ Eight checks cover capacity allocation, stale reports, infeasible routes, compet
 
 ## Where AWS fits
 
-**Running and tested:** official AWS DynamoDB Local, accessed with AWS SDK for JavaScript v3. Transactions drive the primary workflow; there is no in-memory fallback. The Node server is bound to loopback.
+**Deployed and tested in Mumbai (ap-south-1):** API Gateway HTTP API → Lambda (Node.js 22) → DynamoDB. CloudWatch retains logs for seven days. A table-scoped IAM role allows the function to read and transact on its inventory table. The SAM stack is named `blanket-run`.
 
-**Prepared, not deployed:** a SAM template for API Gateway HTTP API → Lambda → DynamoDB, with CloudWatch logs and table-scoped IAM permissions. The same router serves the local app and Lambda. Cloud mutations require a coordinator access key; public read access is intended only for fictional demo data. See [deployment instructions and limits](docs/AWS-DEPLOYMENT.md).
+EventBridge triggers an hourly **fictional-feed heartbeat** so the sample reports remain available for judges. It updates timestamps only for six explicitly marked demo fixtures; it never changes stock or demand and does not verify real shelter conditions. The handler was tested by direct invocation; the recurring rule is configured separately.
 
-Student status is confirmed on the owner's college-linked Builder Center account. The $100 Winter Hacks credit request has been submitted; a credit code and AWS cloud account setup are still pending. No application cloud deployment, endpoint or cloud validation is claimed. A sandbox was requested under an earlier Builder account; the current verified account lists no requested workshop environments. No sandbox deployment is claimed. The template passed cfn-lint static validation; deployment still needs an account or suitable workshop sandbox and a deployed smoke test.
+The live cloud check confirmed: unauthorized mutations return 401; a two-shelter dispatch reserves exactly 40 items; repeating its request creates no duplicate; cancellation restores every count. Read-only preview and route planning are public. Coordinator actions require an access key held in the browser tab's memory. The key is not in Git or the public app bundle. This is shared demo access, not individual volunteer authentication.
+
+The owner has a verified Builder Center profile and an active AWS Free-plan project with initial $100 credits. The organizer's separate $100 credit request was submitted; it has not been received or redeemed. [Deployment details](docs/AWS-DEPLOYMENT.md) · [Cloud evidence](docs/CLOUD-EVIDENCE.json).
+
+DynamoDB Local remains supported for development; the same router, SDK transactions and planner run locally and in Lambda. No in-memory database fallback exists.
 
 ## Allocation rules and limits
 

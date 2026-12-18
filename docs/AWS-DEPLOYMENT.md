@@ -1,32 +1,44 @@
-# AWS deployment draft — not deployed
+# AWS deployment — live in Mumbai
 
-Builder Center and an AWS cloud account are separate. The project owner has a college-linked, student-verified Builder Center account. The organizer's $100 AWS-credit request was submitted and the page confirmed receipt; the credit code has not yet been received or redeemed. An AWS cloud account with billing setup is still needed. No application cloud resources have been deployed, no credentials are embedded, and the running demo uses DynamoDB Local. A free AWS Step Functions workshop sandbox was requested under an earlier Builder account. After the owner switched to the verified college account, Your workshops displayed zero environments. No workshop environment has been used to run the app.
+Live demo: https://iw1rpxjq9b.execute-api.ap-south-1.amazonaws.com/
 
-## Service responsibilities
+The `blanket-run` CloudFormation stack is deployed in ap-south-1. The AWS project is on the Free plan with initial $100 credits; no plan upgrade was performed. The organizer's separate $100 credit request is submitted, not redeemed.
 
-| Service | Job |
+## Architecture
+
+| Service | Responsibility |
 | --- | --- |
-| API Gateway HTTP API | Serve browser requests to the Lambda adapter; route throttle 2 requests/second, burst 4 |
-| Lambda (Node.js 22) | Serve the interface, search feasible allocations, validate requests and execute transactions; reserved concurrency 2 |
-| DynamoDB | Preserve collection stock, shelter need, per-stop pickups and retry-safe dispatch records |
-| CloudWatch Logs | Runtime diagnostics; seven-day retention; request bodies and coordinator keys are not logged by application code |
-| IAM | Scope the function's data permissions to the single inventory table |
+| API Gateway HTTP API | Public demo interface and routes; throttle 2 requests/second, burst 4 |
+| Lambda, Node.js 22 | Serve the app, calculate routes, validate reports and run transactions |
+| DynamoDB | Inventory, shelter demand, per-stop pickups, dispatch deduplication and report history |
+| EventBridge | Hourly synthetic-feed heartbeat for the six marked fictional fixtures |
+| CloudWatch Logs | Application diagnostics with seven-day retention |
+| IAM | Data access scoped to the inventory table; service permissions for invocation |
+| S3 | Private deployment artifacts; all four bucket public-access blocks enabled |
 
-`template.yaml` is a SAM/CloudFormation definition, statically validated with cfn-lint for ap-south-1. It has not been deployment-tested. Throttles and concurrency reduce throughput; they are not a spending cap. Review current pricing and account budgets before deployment. The table has a Retain deletion policy; deleting the stack will leave the table until it is separately removed.
+The new project has a Lambda concurrency quota of 10. The template omits reserved concurrency because reserving two would conflict with the required unreserved pool on that quota. API throttling remains enabled. These throughput controls are not a spending cap.
 
-## Deployment when a cloud account or workshop sandbox is available
+## Verification
 
-1. Use official AWS CLI and SAM CLI installations and sign in to the intended account. Check the account/region before creating resources.
-2. Run `sam validate --lint` and `sam build` from the project directory. `.npmignore` excludes local DynamoDB binaries/data, test records, Git metadata and local configuration from the Node package. Verify build contents before deployment.
-3. Run `sam deploy --guided`, choose ap-south-1, and provide a randomly generated coordinator access key of at least 32 characters for `DispatchToken`. Do not save the parameter into Git, screen recordings or shared command logs. `samconfig.toml` is ignored.
-4. From the Lambda console, invoke the output function with the test event `{"action":"seed-demo"}`. Direct invocation uses your IAM permissions. HTTP callers cannot invoke this seed action. Existing records are preserved.
-5. Open `DemoUrl`. Read-only fictional state is public. Mutations require the coordinator key entered in the interface; it is sent in the Authorization header and held only in the current page's memory. This shared-key demo is not a production volunteer identity system.
-6. Verify route planning and an entire dispatch on the deployed endpoint, then inspect DynamoDB records and CloudWatch. Only after that should the README and video claim cloud deployment.
+See `docs/CLOUD-EVIDENCE.json` and `docs/VALIDATION.md`. The smoke check used the real HTTPS endpoint and restored all stock/need quantities after cancelling its own fictional pickups. A direct invocation of the scheduled-feed handler refreshed six fixture timestamps without changing inventory. The rule is configured hourly; an actual timed invocation is not yet claimed.
 
-Reports older than four hours are excluded by the planner. In a fresh cloud demo, seed shortly before recording. Re-running the seed will not overwrite or reconfirm existing reports. The coordinator desk can now reconfirm fictional counts and demand with transaction-backed report history. Independent partner verification, individual role-based authentication, real report intake and partner onboarding still need work before an actual shelter pilot.
+The public site supports read-only exploration and planning. The coordinator key is stored locally in ignored `.local/cloud-dispatch-token.txt`. Enter it using Coordinator access in the app to reserve or update demo data. Never place the key in a public README, writeup, screenshot or video. The frontend holds it only in current-page memory. This shared key is not a production identity system.
 
-## Local workflow remains available
+## Rebuild and update
 
-Run DynamoDB Local, `npm run seed`, and `npm start`. If the local fictional reports are missing metadata or older than four hours, explicitly run `node scripts/confirm-demo-reports.mjs`. This reconfirms the six fictional reports without changing stock or demand. It refuses cloud mode. Never describe that command as confirmation of real inventory.
+Use the named CLI profile `blanket-run` and selected Region ap-south-1. Credentials come from browser-based AWS CLI login; no access keys are in this repository.
 
-References: [SAM HTTP API](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-property-function-httpapi.html), [DynamoDB transactions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transactions.html).
+1. `npm ci` and `npm test` with the local database running.
+2. Validate `template.yaml` with cfn-lint or SAM.
+3. `python scripts/package-lambda.py` builds an allowlisted archive under ignored `artifacts/`. It includes root JavaScript modules, public assets and dependencies; no local database, credentials, Git metadata or test datasets.
+4. Write a package-template copy under artifacts with `CodeUri: blanket-run-lambda.zip`, then use `aws cloudformation package` to upload it to the private deployment bucket.
+5. Use CloudFormation update-stack with the packaged template, CAPABILITY_IAM and CAPABILITY_AUTO_EXPAND, keeping DispatchToken's previous value. Wait for UPDATE_COMPLETE.
+6. Run `node scripts/cloud-smoke.mjs <DemoUrl>` and inspect the browser. Do not mark a deployment verified merely because the stack completed.
+
+The first seed is a direct IAM-authorized Lambda invocation with `{"action":"seed-demo"}`. HTTP callers cannot trigger seeding. Existing records are preserved. Report updates and scheduled synthetic timestamps preserve inventory quantities.
+
+## Demo feed and limits
+
+All entities are fictional. The EventBridge worker only updates records with `demoSeed=true`, using known fixture IDs. It simulates feed freshness; it does not assert real stock was checked. Non-fixture records are untouched. Planner exclusions for old timestamps remain tested. A real pilot needs authenticated roles, partner-verified intake, observed travel times and a real source feed.
+
+The table uses Retain on stack deletion. Cleanup therefore includes the retained table and private artifact bucket separately, after preserving any desired evidence. The project is intentionally kept running for the hackathon and demo; deleting it now would break the submission link.
