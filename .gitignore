@@ -2,3 +2,5 @@ node_modules/
 .local/
 .env*
 artifacts/
+.aws-sam/
+samconfig.toml

@@ -2,14 +2,15 @@ import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, ScanCommand, GetCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
 import { randomUUID } from 'node:crypto';
 export const TABLE = process.env.TABLE_NAME || 'BlanketRun';
-export const endpoint = process.env.DYNAMODB_ENDPOINT || 'http://127.0.0.1:8000';
-if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(endpoint)) throw new Error('This demo only connects to loopback DynamoDB Local.');
-export const raw = new DynamoDBClient({ region: 'ap-south-1', endpoint, credentials: { accessKeyId: 'localdemo', secretAccessKey: 'localdemo' } });
+export const cloud = process.env.DB_MODE === 'aws';
+export const endpoint = cloud ? undefined : process.env.DYNAMODB_ENDPOINT || 'http://127.0.0.1:8000';
+if (endpoint && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(endpoint)) throw new Error('Local endpoints must use loopback.');
+export const raw = new DynamoDBClient(cloud ? {region:process.env.AWS_REGION||'ap-south-1'} : { region: 'ap-south-1', endpoint, credentials: { accessKeyId: 'localdemo', secretAccessKey: 'localdemo' } });
 export const db = DynamoDBDocumentClient.from(raw);
 export async function state() {
   let items = [], cursor;
   do { const page = await db.send(new ScanCommand({TableName: TABLE, ConsistentRead: true, ExclusiveStartKey: cursor})); items.push(...page.Items); cursor = page.LastEvaluatedKey; } while(cursor);
-  return { supplies: items.filter(x=>x.kind==='supply'), shelters: items.filter(x=>x.kind==='shelter'), reservations: items.filter(x=>x.kind==='reservation').sort((a,b)=>b.createdAt.localeCompare(a.createdAt)), mode:'AWS DynamoDB Local · fictional demo data' };
+  return { supplies: items.filter(x=>x.kind==='supply'), shelters: items.filter(x=>x.kind==='shelter'), reservations: items.filter(x=>x.kind==='reservation').sort((a,b)=>b.createdAt.localeCompare(a.createdAt)), writeAuthRequired:cloud, mode:cloud?'AWS Lambda + DynamoDB · fictional demo data':'AWS DynamoDB Local · fictional demo data' };
 }
 export function problem(message, status=400) { return Object.assign(new Error(message),{status}); }
 export async function reserve({ supplyId, shelterId, quantity, volunteer }) {
