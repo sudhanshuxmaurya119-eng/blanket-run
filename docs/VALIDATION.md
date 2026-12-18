@@ -5,4 +5,4 @@
 - Browser console reported no errors during the reservation check.
 - `npm install` audited the dependency tree with zero vulnerabilities at installation time.
 
-The local database retains two clearly fictional UI QA pickup records (one cancelled and one delivered). Integration test records are removed automatically. No real deliveries occurred. Mobile layout and cloud deployment have not been verified. No public repository, YouTube recording or hackathon submission has been completed yet.
+The local database retains two clearly fictional UI QA pickup records (one cancelled and one delivered). Integration test records are removed automatically. No real deliveries occurred. Mobile layout and cloud deployment have not been verified. Public repository published at https://github.com/sudhanshuxmaurya119-eng/blanket-run. YouTube recording and hackathon submission remain pending.

@@ -48,7 +48,7 @@ This is a local AWS-tooling demonstration, **not an AWS cloud deployment**. The 
 
 ## Submission
 
-Public repository and YouTube demo are pending. This README does not claim submission, real-world impact or cloud deployment. Demo and writeup drafts are in `docs/`. Student verification is completed separately on AWS Builder Center.
+Public repository: https://github.com/sudhanshuxmaurya119-eng/blanket-run. YouTube demo is pending. This README does not claim submission, real-world impact or cloud deployment. Demo and writeup drafts are in `docs/`. Student verification is completed separately on AWS Builder Center.
 
 AI tool used: OpenAI Codex for implementation, interface design, documentation and checks. Dependencies: AWS SDK for JavaScript v3 (Apache-2.0). DynamoDB Local is downloaded separately from AWS and is subject to AWS's terms; it is not redistributed in this repository. UI uses system fonts and original CSS; no external image assets.
 
