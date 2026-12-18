@@ -1,6 +1,6 @@
 # AWS deployment draft — not deployed
 
-Builder Center and an AWS cloud account are separate. The project owner currently has Builder Center only. No AWS cloud resources have been created, no credentials are embedded, and the running demo uses DynamoDB Local.
+Builder Center and an AWS cloud account are separate. The project owner currently has Builder Center only. No application cloud resources have been deployed, no credentials are embedded, and the running demo uses DynamoDB Local. A free AWS Step Functions workshop sandbox was requested through Builder Center on December 19; its observed status was Preparing environment. The page estimates 15 minutes to prepare and eight hours of access after notification. Service permissions and permitted use must be checked before attempting any application deployment.
 
 ## Service responsibilities
 

@@ -48,7 +48,7 @@ Seven checks cover capacity allocation, stale reports, infeasible routes, compet
 
 **Prepared, not deployed:** a SAM template for API Gateway HTTP API → Lambda → DynamoDB, with CloudWatch logs and table-scoped IAM permissions. The same router serves the local app and Lambda. Cloud mutations require a coordinator access key; public read access is intended only for fictional demo data. See [deployment instructions and limits](docs/AWS-DEPLOYMENT.md).
 
-The owner currently has AWS Builder Center, not an AWS cloud account. No cloud resource, endpoint or cloud validation is claimed. The template passed cfn-lint static validation; deployment still needs an account or suitable workshop sandbox and a deployed smoke test.
+The owner currently has AWS Builder Center, not an AWS cloud account. No application cloud deployment, endpoint or cloud validation is claimed. A free Step Functions workshop sandbox has been requested; its permissions and suitability are not yet checked. The template passed cfn-lint static validation; deployment still needs an account or suitable workshop sandbox and a deployed smoke test.
 
 ## Allocation rules and limits
 
