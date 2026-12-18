@@ -10,7 +10,7 @@ export const db = DynamoDBDocumentClient.from(raw);
 export async function state() {
   let items = [], cursor;
   do { const page = await db.send(new ScanCommand({TableName: TABLE, ConsistentRead: true, ExclusiveStartKey: cursor})); items.push(...page.Items); cursor = page.LastEvaluatedKey; } while(cursor);
-  return { supplies: items.filter(x=>x.kind==='supply'), shelters: items.filter(x=>x.kind==='shelter'), reservations: items.filter(x=>x.kind==='reservation').sort((a,b)=>b.createdAt.localeCompare(a.createdAt)), writeAuthRequired:cloud, mode:cloud?'AWS Lambda + DynamoDB · fictional demo data':'AWS DynamoDB Local · fictional demo data' };
+  return { supplies: items.filter(x=>x.kind==='supply'), shelters: items.filter(x=>x.kind==='shelter'), reservations: items.filter(x=>x.kind==='reservation').sort((a,b)=>b.createdAt.localeCompare(a.createdAt)), reports:items.filter(x=>x.kind==='report').sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,30).map(({fingerprint,...report})=>report), fetchedAt:new Date().toISOString(), writeAuthRequired:cloud, mode:cloud?'AWS Lambda + DynamoDB · fictional demo data':'AWS DynamoDB Local · fictional demo data' };
 }
 export function problem(message, status=400) { return Object.assign(new Error(message),{status}); }
 export async function reserve({ supplyId, shelterId, quantity, volunteer }) {

@@ -3,6 +3,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { state,reserve,transition,problem,cloud } from './db.mjs';
 import { planDispatch } from './planner.mjs';
 import { dispatch } from './dispatch.mjs';
+import { confirmReport } from './reports.mjs';
 const assets={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"};
 export async function route({method,path,query={},headers:requestHeaders={},body=''}) {
@@ -30,6 +31,7 @@ export async function route({method,path,query={},headers:requestHeaders={},body
   if(!data||Array.isArray(data)||typeof data!=='object')throw problem('JSON object required.');
   if(path==='/api/reserve')return json(201,await reserve(data));
   if(path==='/api/dispatch')return json(201,await dispatch(data));
+  if(path==='/api/reports')return json(201,await confirmReport(data));
   const match=path.match(/^\/api\/reservations\/([\w-]+)\/(deliver|cancel)$/);
   if(match)return json(200,await transition(match[1],match[2]));
   return json(404,{error:'Not found'});

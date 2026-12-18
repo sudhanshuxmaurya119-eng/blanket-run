@@ -10,7 +10,7 @@ A collection drive has blankets, several shelters still need them, and a volunte
 
 The dispatch desk searches a small network for one collection point and multiple shelter stops. It allocates carrying capacity to coordinator priorities, fits an estimated travel-time budget and excludes reports older than four hours. Each recommendation shows the quantities, route order, report timestamps and allocation rules. A volunteer can reserve the entire run; collection stock, all shelter allocations and all pickup records commit together in DynamoDB. If stock changes, the whole reservation fails. Retrying the same request cannot create duplicate pickups.
 
-The pickup board tracks each stop separately. Cancellation restores stock and demand; delivery closes the stop. A manual single-pickup workflow is also available.
+The pickup board tracks each stop separately and filters active pickups from history. Cancellation restores stock and demand; delivery closes the stop. Coordinators can update a shelter's outstanding need or unreserved collection stock. Each update preserves held reservations, rejects outdated count/timestamp snapshots, and writes an audit entry in the same transaction. A report change invalidates the displayed plan so the volunteer can replan. A manual single-pickup workflow is also available.
 
 ## Run on Windows
 
@@ -40,7 +40,7 @@ That command changes only demo location/report metadata; it does not restore sto
 npm test
 ```
 
-Seven checks cover capacity allocation, stale reports, infeasible routes, competing claims, multi-stop transactions, repeated requests, changed recommendations, delivery/cancellation, the Lambda adapter and cloud write authentication. Database tests require a running DynamoDB Local instance and seeded table. Multi-stop tests use a separate disposable table; reservation tests remove only their own records.
+Eight checks cover capacity allocation, stale reports, infeasible routes, competing claims, multi-stop transactions, repeated requests, changed recommendations, delivery/cancellation, the Lambda adapter cloud write authentication, and safe coordinator report updates. Database tests require a running DynamoDB Local instance and seeded table. Multi-stop tests use a separate disposable table; reservation tests remove only their own records.
 
 ## Where AWS fits
 
@@ -48,14 +48,14 @@ Seven checks cover capacity allocation, stale reports, infeasible routes, compet
 
 **Prepared, not deployed:** a SAM template for API Gateway HTTP API → Lambda → DynamoDB, with CloudWatch logs and table-scoped IAM permissions. The same router serves the local app and Lambda. Cloud mutations require a coordinator access key; public read access is intended only for fictional demo data. See [deployment instructions and limits](docs/AWS-DEPLOYMENT.md).
 
-The owner currently has AWS Builder Center, not an AWS cloud account. No application cloud deployment, endpoint or cloud validation is claimed. A free Step Functions workshop sandbox has been requested; its permissions and suitability are not yet checked. The template passed cfn-lint static validation; deployment still needs an account or suitable workshop sandbox and a deployed smoke test.
+Student status is confirmed on the owner's college-linked Builder Center account. The $100 Winter Hacks credit request has been submitted; a credit code and AWS cloud account setup are still pending. No application cloud deployment, endpoint or cloud validation is claimed. A sandbox was requested under an earlier Builder account; the current verified account lists no requested workshop environments. No sandbox deployment is claimed. The template passed cfn-lint static validation; deployment still needs an account or suitable workshop sandbox and a deployed smoke test.
 
 ## Allocation rules and limits
 
 - Exhaustively examines subsets and route orders for at most six matching shelters and one collection point per run.
 - Maximizes allocated items weighted by coordinator priority: Urgent ×3, High ×2, other ×1. Equal scores prefer lower estimated time, then more items. This score is **not people helped** or a health assessment.
 - Uses straight-line distance at 15 km/h plus five minutes per stop. Time starts at collection and excludes arrival there and a return trip. This is **not live road navigation**; opening hours, traffic and conditions must be checked separately.
-- Reports must have a timestamp no more than four hours old and valid coordinates. Missing information is excluded, not invented. The current prototype does not provide real report intake or verification.
+- Reports must have a timestamp no more than four hours old and valid coordinates. Missing information is excluded, not invented. The coordinator desk accepts fictional report updates and records an audit entry. It does not independently verify real stock.
 - The original manual reservation workflow does not use the planner's report-freshness filter.
 - All entities, quantities and coordinates are fictional. There are no live shelter integrations, weather feeds, messages, verified deliveries or measured community outcomes.
 - Local access is shared. The optional cloud key is demo access control, not individual volunteer authentication. A real pilot needs partner validation, authenticated roles and report/stock intake.
@@ -63,7 +63,7 @@ The owner currently has AWS Builder Center, not an AWS cloud account. No applica
 
 ## Submission status
 
-Public source is published. YouTube demo and hackathon submission are pending. Student verification encountered a SheerID attempt-limit error and remains unconfirmed; a support request was drafted for the owner to review and send.
+Public source is published. YouTube demo and hackathon submission are pending. Student verification was confirmed on the correct college-linked Builder Center account. The earlier attempt-limit error concerned a different account. The organizer's $100 credit request is submitted; credits are not yet received or redeemed.
 
 AI tool used: OpenAI Codex for implementation, original CSS design, documentation and verification. AWS SDK for JavaScript v3 is Apache-2.0. DynamoDB Local is separately downloaded from AWS, subject to AWS terms, and is not redistributed. System fonts; no external images. Project code is MIT licensed.
 

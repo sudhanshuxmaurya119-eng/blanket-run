@@ -1,6 +1,6 @@
 # AWS deployment draft — not deployed
 
-Builder Center and an AWS cloud account are separate. The project owner currently has Builder Center only. No application cloud resources have been deployed, no credentials are embedded, and the running demo uses DynamoDB Local. A free AWS Step Functions workshop sandbox was requested through Builder Center on December 19; its observed status was Preparing environment. The page estimates 15 minutes to prepare and eight hours of access after notification. Service permissions and permitted use must be checked before attempting any application deployment.
+Builder Center and an AWS cloud account are separate. The project owner has a college-linked, student-verified Builder Center account. The organizer's $100 AWS-credit request was submitted and the page confirmed receipt; the credit code has not yet been received or redeemed. An AWS cloud account with billing setup is still needed. No application cloud resources have been deployed, no credentials are embedded, and the running demo uses DynamoDB Local. A free AWS Step Functions workshop sandbox was requested under an earlier Builder account. After the owner switched to the verified college account, Your workshops displayed zero environments. No workshop environment has been used to run the app.
 
 ## Service responsibilities
 
@@ -23,7 +23,7 @@ Builder Center and an AWS cloud account are separate. The project owner currentl
 5. Open `DemoUrl`. Read-only fictional state is public. Mutations require the coordinator key entered in the interface; it is sent in the Authorization header and held only in the current page's memory. This shared-key demo is not a production volunteer identity system.
 6. Verify route planning and an entire dispatch on the deployed endpoint, then inspect DynamoDB records and CloudWatch. Only after that should the README and video claim cloud deployment.
 
-Reports older than four hours are excluded by the planner. In a fresh cloud demo, seed shortly before recording. Re-running the seed will not overwrite or reconfirm existing reports. Real report updates, role-based authentication, stock intake and partner onboarding need additional work before an actual shelter pilot.
+Reports older than four hours are excluded by the planner. In a fresh cloud demo, seed shortly before recording. Re-running the seed will not overwrite or reconfirm existing reports. The coordinator desk can now reconfirm fictional counts and demand with transaction-backed report history. Independent partner verification, individual role-based authentication, real report intake and partner onboarding still need work before an actual shelter pilot.
 
 ## Local workflow remains available
 

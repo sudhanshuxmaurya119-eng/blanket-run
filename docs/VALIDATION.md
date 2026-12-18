@@ -26,3 +26,11 @@ Starting local totals: stock 85, unfilled need 70, reserved 0, delivered 10 (ear
 No real deliveries occurred. The local database retains cancelled QA pickups and an earlier fictional delivered record. Screens were inspected at a narrow responsive width; dedicated device/browser compatibility testing is not complete.
 
 Public repository is published. Student verification is unconfirmed after a SheerID limit error. YouTube recording, cloud deployment and final hackathon submission remain pending.
+
+## Coordinator and dashboard upgrade
+
+Eight automated checks now pass. Added integration coverage for stale coordinator forms, preservation of reserved quantities, and retry-safe report history. The coordinator update and audit entry are written atomically.
+
+Browser verification: changed the fictional urgent shelter outstanding need from 25 to 30. The total unallocated count changed from 70 to 75; report history showed 25 → 30 under alias Desk QA. The current plan was invalidated. Regenerating a 40-item route allocated 30 urgent blankets and 10 high-priority blankets, replacing the earlier 25/15 allocation. The travel estimate remained 23 minutes. No real report or delivery is represented.
+
+Student verification is now confirmed on the correct college-linked AWS Builder Center account. The earlier SheerID error belonged to another account. The $100 organizer credit request was submitted successfully and the page displayed Your response is in. Credit delivery/redemption and application cloud deployment remain pending.
