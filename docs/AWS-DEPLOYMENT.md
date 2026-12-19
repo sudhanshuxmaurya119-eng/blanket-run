@@ -23,7 +23,7 @@ The new project has a Lambda concurrency quota of 10. The template omits reserve
 
 See `docs/CLOUD-EVIDENCE.json` and `docs/VALIDATION.md`. The smoke check used the real HTTPS endpoint and restored all stock/need quantities after cancelling its own fictional pickups. A direct invocation of the scheduled-feed handler refreshed six fixture timestamps without changing inventory. The rule is configured hourly; an actual timed invocation is not yet claimed.
 
-The public site supports read-only exploration and planning. The coordinator key is stored locally in ignored `.local/cloud-dispatch-token.txt`. Enter it through Sign in / access → Coordinator access key to manage demo data. Never place it in a public document, screenshot or video. It remains shared demo access; Cognito supplies individual roles. Tokens and the key stay in current-tab memory.
+The public site supports read-only exploration and planning. The coordinator key is stored locally in ignored `.local/cloud-dispatch-token.txt`. Enter it through Workspace access → Coordinator access key to manage demo data. Never place it in a public document, screenshot or video. It remains shared demo access; Cognito supplies individual roles. Tokens and the key stay in current-tab memory.
 
 ## Individual roles
 

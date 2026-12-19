@@ -6,6 +6,8 @@ A Winter Hacks humanitarian logistics demo: **fresh shelter reports + available 
 
 All locations, stock, shelter requirements and activity are **fictional demo records**. Item totals and receipt events are not measured beneficiary impact.
 
+The interface uses a shared cream/navy design system, compact operational metrics, readable ledgers and grouped navigation. [Design audit and validation](docs/DESIGN-AUDIT.md).
+
 ## What works
 
 - Eight responsive views with navy/ice/orange styling, light/dark mode, live data refresh and accessible chart selection.
@@ -56,7 +58,7 @@ flowchart LR
 
 Deployed in Mumbai, ap-south-1, using the existing `blanket-run` SAM stack. The Lambda role is scoped to its inventory table; deployment artifacts stay in a private S3 bucket. No AWS credential or coordinator secret is included in frontend code or Git.
 
-Public preview and planning require no login. **Sign in / access** supports individual Cognito accounts or the existing coordinator demo key. Tokens and the key stay in current-tab memory. New signups have volunteer access; admins grant shelter/coordinator groups. See the deployment guide for role setup. Real Cognito role/lifecycle API checks passed using synthetic accounts that were subsequently removed. Real email signup delivery has not been verified.
+Public preview and planning require no login. **Workspace access** supports individual Cognito accounts or the existing coordinator demo key. Tokens and the key stay in current-tab memory. New signups have volunteer access; admins grant shelter/coordinator groups. See the deployment guide for role setup. Real Cognito role/lifecycle API checks passed using synthetic accounts that were subsequently removed. Real email signup delivery has not been verified.
 
 EventBridge refreshes timestamps only for the six marked fictional fixtures. It never changes quantities or verifies real conditions. DynamoDB Local uses the same router, planner and transactional operations. There is no in-memory fallback.
 

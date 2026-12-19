@@ -1,4 +1,12 @@
-import { $, el, toast, confirmAction, activityList } from "./ui.js";
+import {
+  $,
+  el,
+  toast,
+  confirmAction,
+  activityList,
+  formatNumber,
+  formatTimestamp,
+} from "./ui.js";
 import { request } from "./client.js";
 import { identity } from "./auth-ui.js";
 let snapshot,
@@ -39,7 +47,7 @@ export function renderPlatform(data) {
     $("volunteer-list").append(
       el(
         "p",
-        "No registered profiles. A signed-in volunteer can create one here. Alias-only legacy pickups remain visible in Assignments.",
+        "No volunteer profiles yet. Sign in and save a profile above to become available for assignment.",
         "empty",
       ),
     );
@@ -70,16 +78,13 @@ function renderInventory() {
       tr.append(
         name,
         el("td", s.item),
-        el("td", `${s.available}${s.available <= 10 ? " · Low (≤10)" : ""}`),
-        el("td", String(held)),
-        el("td", String(delivered)),
-        el(
-          "td",
-          s.confirmedAt
-            ? new Date(s.confirmedAt).toLocaleTimeString()
-            : "Unknown",
-        ),
+        el("td", formatNumber(s.available)),
+        el("td", formatNumber(held)),
+        el("td", formatNumber(delivered)),
+        el("td", s.confirmedAt ? formatTimestamp(s.confirmedAt) : "Unknown"),
       );
+      if (s.available <= 10)
+        tr.children[2].append(el("small", "Low stock", "stock-low"));
       return tr;
     }),
   );
@@ -94,6 +99,7 @@ export function initPlatform() {
       !(await confirmAction(
         "Record this intake?",
         `${$("intake-quantity").value} items will be added to the selected collection point. This creates a recorded stock movement.`,
+        "Record intake",
       ))
     )
       return;
@@ -107,7 +113,7 @@ export function initPlatform() {
       });
       intakeRequestId = crypto.randomUUID();
       $("intake-reference").value = "";
-      toast("Inventory and movement history updated together.");
+      toast("Intake recorded. Stock and history are up to date.");
       dispatchEvent(new Event("blanket:refresh"));
     } catch (e) {
       toast(e.message, true);
@@ -123,7 +129,7 @@ export function initPlatform() {
         alias: $("profile-alias").value,
         capacity: Number($("profile-capacity").value),
       });
-      toast("Volunteer profile saved to your signed-in identity.");
+      toast("Your volunteer profile is saved.");
       dispatchEvent(new Event("blanket:refresh"));
     } catch (e) {
       toast(e.message, true);
@@ -151,13 +157,13 @@ export function assignmentActions(r) {
       coordinator ? "Confirm delivery" : "Report handoff",
     ]);
   if (r.status === "awaiting_receipt" && (coordinator || shelter))
-    actions.push(["receive", "Confirm received"]);
+    actions.push(["receive", "Confirm receipt"]);
   if (["reserved", "accepted"].includes(r.status) && (coordinator || owner))
     actions.push(["cancel", "Release reservation"]);
   if (["picked_up", "awaiting_receipt"].includes(r.status) && coordinator)
     actions.push(["return", "Confirm stock returned"]);
   // Preserve the existing coordinator close operation as an explicit override.
   if (["reserved", "accepted"].includes(r.status) && coordinator)
-    actions.push(["deliver", "Coordinator: close delivery"]);
+    actions.push(["deliver", "Coordinator receipt override"]);
   return actions;
 }

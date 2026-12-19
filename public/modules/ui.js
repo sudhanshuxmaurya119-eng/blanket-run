@@ -1,4 +1,26 @@
 export const $ = (id) => document.getElementById(id);
+const numbers = new Intl.NumberFormat("en-IN");
+const timestamps = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+export const formatNumber = (value) =>
+  typeof value === "number" ? numbers.format(value) : String(value);
+export const formatTimestamp = (value) =>
+  Number.isFinite(Date.parse(value))
+    ? timestamps.format(new Date(value))
+    : "Not recorded";
+export const statusLabel = (value) =>
+  ({
+    reserved: "Reserved",
+    accepted: "Accepted",
+    picked_up: "Collected",
+    awaiting_receipt: "Awaiting receipt",
+    delivered: "Delivered",
+    cancelled: "Released",
+  })[value] || value;
 export function el(tag, text, className) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -13,11 +35,12 @@ export function toast(text, error = false) {
   $("message").hidden = false;
   timer = setTimeout(() => ($("message").hidden = true), error ? 12000 : 6000);
 }
-export function confirmAction(title, description) {
+export function confirmAction(title, description, actionLabel = "Confirm") {
   return new Promise((resolve) => {
     const dialog = $("confirmation-dialog");
     $("confirmation-title").textContent = title;
     $("confirmation-description").textContent = description;
+    $("confirmation-yes").textContent = actionLabel;
     const close = (value) => {
       dialog.close();
       $("confirmation-yes").onclick = null;
@@ -56,7 +79,7 @@ export function bars(container, rows, { unit = "items", onSelect } = {}) {
     button.append(
       el("span", row.label, "chart-label"),
       track,
-      el("strong", String(row.value), "chart-value"),
+      el("strong", formatNumber(row.value), "chart-value"),
     );
     button.onclick = () => {
       group
@@ -85,6 +108,7 @@ export function activityList(container, items, limit = 8) {
   }
   for (const row of items.slice(0, limit)) {
     const item = el("article", undefined, "activity-row");
+    item.dataset.status = row.type;
     item.append(
       el(
         "span",
@@ -92,11 +116,12 @@ export function activityList(container, items, limit = 8) {
         "activity-icon",
       ),
     );
+    item.querySelector(".activity-icon").setAttribute("aria-hidden", "true");
     const text = el("div");
     text.append(
       el("strong", row.label),
       el("p", row.detail),
-      el("time", new Date(row.at).toLocaleString()),
+      el("time", formatTimestamp(row.at)),
     );
     item.append(text);
     root.append(item);

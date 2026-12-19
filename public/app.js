@@ -1,5 +1,11 @@
 import { request } from "./modules/client.js";
-import { toast, confirmAction } from "./modules/ui.js";
+import {
+  toast,
+  confirmAction,
+  formatNumber,
+  formatTimestamp,
+  statusLabel,
+} from "./modules/ui.js";
 import { initShell } from "./modules/shell.js";
 import { initAuth, identity } from "./modules/auth-ui.js";
 import { initDashboard, renderDashboard } from "./modules/dashboard.js";
@@ -70,12 +76,14 @@ function render() {
     ["delivered", data.shelters, "delivered"],
   ])
     $(id).textContent = list.reduce((a, x) => a + x[key], 0);
-  $("mode").textContent = data.mode;
+  $("mode").textContent = data.writeAuthRequired
+    ? "Live demonstration ledger"
+    : "Local demonstration ledger";
 
   $("cloud-preview-notice").hidden = !data.writeAuthRequired;
   $("connection").textContent = data.writeAuthRequired
-    ? "AWS cloud inventory connected"
-    : "DynamoDB Local connected";
+    ? "Live ledger connected"
+    : "Local ledger connected";
   $("sync-time").textContent =
     `Synced ${new Date(data.fetchedAt).toLocaleTimeString()}`;
   const records = [...data.supplies, ...data.shelters],
@@ -105,10 +113,15 @@ function render() {
           "pill",
         ),
       );
+      head.querySelector(".pill").dataset.status = s.needed
+        ? s.priority
+        : s.reserved
+          ? "Allocated"
+          : "Fulfilled";
       card.append(head, el("p", `${s.area} · ${s.item}`));
       const counts = el("div", undefined, "counts");
       counts.append(
-        el("strong", String(s.needed)),
+        el("strong", formatNumber(s.needed)),
         el("span", "still needed"),
         el("span", `${s.reserved} reserved / ${s.delivered} delivered`),
       );
@@ -117,7 +130,7 @@ function render() {
         el(
           "p",
           s.confirmedAt
-            ? `${isFresh(s) ? "Fresh report" : "Needs reconfirmation"} · ${new Date(s.confirmedAt).toLocaleTimeString()}`
+            ? `${isFresh(s) ? "Fresh report" : "Needs reconfirmation"} · ${formatTimestamp(s.confirmedAt)}`
             : "No report timestamp",
           isFresh(s) ? "fresh-label" : "stale-label",
         ),
@@ -146,13 +159,17 @@ function renderPickups() {
   $("run-list").replaceChildren(
     ...rows.map((r) => {
       const row = el("article", undefined, "run"),
-        info = el("div");
+        info = el("div", undefined, "assignment-info");
+      row.dataset.status = r.status;
       info.append(
-        el("h3", `${r.quantity} ${r.item.toLowerCase()} · ${r.volunteer}`),
+        el(
+          "h3",
+          `${formatNumber(r.quantity)} ${r.item.toLowerCase()} · ${r.volunteer}`,
+        ),
         el("p", `${r.collection} → ${r.destination}`),
         el(
           "p",
-          `${new Date(r.createdAt).toLocaleString()} · ${r.id.slice(-8)}${r.dispatchId ? " · multi-stop run" : ""}`,
+          `${formatTimestamp(r.createdAt)} · ${r.id.slice(-8)}${r.dispatchId ? " · multi-stop run" : ""}`,
         ),
       );
       const steps = el("ol", undefined, "assignment-progress");
@@ -163,7 +180,8 @@ function renderPickups() {
         "awaiting_receipt",
         "delivered",
       ].entries()) {
-        const step = el("li", status.replaceAll("_", " "));
+        const step = el("li", statusLabel(status));
+        if (r.status === status) step.setAttribute("aria-current", "step");
         step.classList.toggle("current", r.status === status);
         if (
           [
@@ -177,12 +195,18 @@ function renderPickups() {
           step.classList.add("done");
         steps.append(step);
       }
-      info.append(steps);
+      if (active.includes(r.status)) {
+        steps.setAttribute("aria-label", "Delivery stages");
+        info.append(steps);
+      }
       const actions = el("div", undefined, "actions");
-      actions.append(el("span", r.status.replaceAll("_", " "), "pill"));
+      const badge = el("span", statusLabel(r.status), "pill");
+      badge.dataset.status = r.status;
+      actions.append(badge);
       for (const [action, label] of assignmentActions(r)) {
         const button = el("button", label, "quiet");
         button.type = "button";
+        button.dataset.action = action;
         button.disabled = busy;
         button.onclick = () => change(r.id, action);
         actions.append(button);
@@ -193,7 +217,7 @@ function renderPickups() {
             "span",
             identity.role === "guest"
               ? "Sign in for assignment actions"
-              : "Awaiting the responsible role",
+              : "Waiting for the assigned volunteer or destination",
             "fine-print",
           ),
         );
@@ -206,8 +230,8 @@ function renderPickups() {
       el(
         "p",
         filter === "active"
-          ? "No active assignments. Plan a run to get started."
-          : "No assignments match this filter.",
+          ? "No active assignments. Create a dispatch to reserve stock and assign a pickup."
+          : "No assignments match this view. Choose All history to see earlier deliveries and released reservations.",
         "empty",
       ),
     );
@@ -237,7 +261,7 @@ function renderReportDesk() {
           "p",
           `${r.previousQuantity} → ${r.quantity} ${r.item.toLowerCase()} ${r.entityKind === "supply" ? "unreserved stock" : "outstanding need"}`,
         ),
-        el("p", `${r.operator} · ${new Date(r.createdAt).toLocaleString()}`),
+        el("p", `${r.operator} · ${formatTimestamp(r.createdAt)}`),
       );
       return row;
     }),
@@ -263,13 +287,13 @@ function selectReport() {
   const r = selectedReport;
   $("report-button").disabled = busy;
   $("report-status").textContent =
-    `${r.confirmedAt ? `Last confirmed ${new Date(r.confirmedAt).toLocaleString()}` : "Not confirmed"} · ${isFresh(r) ? "Fresh" : "Needs reconfirmation"}`;
+    `${r.confirmedAt ? `Last confirmed ${formatTimestamp(r.confirmedAt)}` : "Not confirmed"} · ${isFresh(r) ? "Fresh" : "Needs reconfirmation"}`;
   $("report-quantity").value =
     r.kind === "supply" ? r.available : r.needed + r.reserved;
   $("report-quantity-label").textContent =
     r.kind === "supply"
-      ? "UNRESERVED STOCK AVAILABLE NOW"
-      : "TOTAL OUTSTANDING NEED (INCLUDING RESERVED)";
+      ? "Available stock (excluding held items)"
+      : "Outstanding need (including held items)";
   $("report-help").textContent =
     r.kind === "supply"
       ? "Count only unreserved stock. Bundles held for active pickups are excluded."
@@ -298,13 +322,28 @@ async function change(id, action) {
     return:
       "Confirm picked-up items were returned to collection. Stock will be released.",
   };
-  if (!(await confirmAction("Update assignment?", descriptions[action])))
+  const labels = {
+    accept: "Accept assignment",
+    pickup: "Confirm pickup",
+    deliver:
+      identity.role === "coordinator" ? "Confirm delivery" : "Report handoff",
+    receive: "Confirm receipt",
+    cancel: "Release reservation",
+    return: "Confirm return",
+  };
+  if (
+    !(await confirmAction(
+      `${labels[action]}?`,
+      descriptions[action],
+      labels[action],
+    ))
+  )
     return;
   busy = true;
   renderPickups();
   try {
     const result = await api(`/api/reservations/${id}/${action}`, {});
-    message(`Assignment updated: ${result.status.replaceAll("_", " ")}.`);
+    message(`Assignment updated: ${statusLabel(result.status).toLowerCase()}.`);
   } catch (e) {
     message(e.message, true);
   } finally {
@@ -341,6 +380,7 @@ $("report-form").addEventListener("submit", async (event) => {
     !(await confirmAction(
       "Confirm this report?",
       `Record ${$("report-quantity").value} items as the current ${selectedReport.kind === "supply" ? "unreserved stock" : "total outstanding need"} for ${selectedReport.name}.`,
+      "Save report",
     ))
   )
     return;
@@ -391,6 +431,7 @@ $("run-form").addEventListener("submit", async (event) => {
     !(await confirmAction(
       "Reserve this pickup?",
       `${$("quantity").value} items will be held for the selected shelter.`,
+      "Reserve pickup",
     ))
   )
     return;
@@ -509,7 +550,11 @@ function showPlan(result, selectedIndex = 0) {
   card.append(
     summary,
     routeDrawing(p),
-    el("p", "ROUTE SCHEMATIC / ESTIMATED, NOT STREET NAVIGATION", "small"),
+    el(
+      "p",
+      "Route schematic · straight-line estimate, not street navigation",
+      "small",
+    ),
     el("p", `Collect at ${p.collection}`),
   );
   const stops = el("ol", undefined, "route-stops");
@@ -519,7 +564,7 @@ function showPlan(result, selectedIndex = 0) {
       el("strong", `${stop.name} · ${stop.quantity} ${p.item.toLowerCase()}`),
       el(
         "p",
-        `${stop.priority} priority · ${stop.area} · report ${new Date(stop.confirmedAt).toLocaleTimeString()}`,
+        `${stop.priority} priority · ${stop.area} · report ${formatTimestamp(stop.confirmedAt)}`,
       ),
     );
     stops.append(li);
@@ -532,7 +577,7 @@ function showPlan(result, selectedIndex = 0) {
       "section-copy",
     ),
   );
-  const routeButton = el("button", "Explore this route on the map ↗", "quiet");
+  const routeButton = el("button", "View route on map", "quiet");
   routeButton.type = "button";
   routeButton.onclick = () =>
     dispatchEvent(new CustomEvent("blanket:route", { detail: p }));
@@ -544,11 +589,11 @@ function showPlan(result, selectedIndex = 0) {
       "coverage-note",
     ),
   );
-  const assignLabel = el("label", "ASSIGN A REGISTERED VOLUNTEER (OPTIONAL)"),
+  const assignLabel = el("label", "Registered volunteer (optional)"),
     assign = el("select");
   assign.id = "dispatch-owner";
   assignLabel.htmlFor = assign.id;
-  assign.append(option("", "Unassigned / legacy alias pickup"));
+  assign.append(option("", "Leave unassigned"));
   for (const v of data.volunteers) {
     const choice = option(
       v.subject,
@@ -558,7 +603,7 @@ function showPlan(result, selectedIndex = 0) {
     assign.append(choice);
   }
   card.append(assignLabel, assign);
-  const label = el("label", "VOLUNTEER ALIAS");
+  const label = el("label", "Volunteer alias");
   label.htmlFor = "dispatch-alias";
   const input = el("input");
   input.id = "dispatch-alias";
@@ -570,7 +615,7 @@ function showPlan(result, selectedIndex = 0) {
     const volunteer = data.volunteers.find((v) => v.subject === assign.value);
     if (volunteer) input.value = volunteer.alias;
   };
-  const button = el("button", "Reserve entire run →", "primary full");
+  const button = el("button", "Reserve this run", "primary full");
   button.type = "button";
   button.addEventListener("click", async () => {
     if (busy) return;
@@ -582,7 +627,8 @@ function showPlan(result, selectedIndex = 0) {
     if (
       !(await confirmAction(
         "Reserve this run?",
-        `${p.quantity} items across ${p.stops.length} shelter stops will be held together.`,
+        `${p.quantity} items will be held for ${p.stops.length} shelter ${p.stops.length === 1 ? "stop" : "stops"}.`,
+        "Reserve run",
       ))
     )
       return;
@@ -600,7 +646,7 @@ function showPlan(result, selectedIndex = 0) {
         assignedTo: assign.value || undefined,
       });
       message(
-        `Run reserved: ${saved.plan.quantity} items across ${saved.plan.stops.length} stops. Track each delivery on the pickup board.`,
+        `Run reserved: ${saved.plan.quantity} items for ${saved.plan.stops.length} ${saved.plan.stops.length === 1 ? "stop" : "stops"}. View progress in Assignments.`,
       );
       $("plan-result").replaceChildren(
         el(
@@ -626,11 +672,21 @@ function showPlan(result, selectedIndex = 0) {
     input,
     el(
       "p",
-      "All collection stock and shelter allocations are held together in one DynamoDB transaction.",
+      "Reserving holds the collection stock for these shelter stops. If availability changes, you’ll be asked to review a new plan.",
       "promise",
     ),
     button,
   );
+  const routeOverview = el("div", undefined, "route-overview"),
+    assignment = el("div", undefined, "dispatch-assignment");
+  let inAssignment = false;
+  for (const node of [...card.children]) {
+    if (node === summary) continue;
+    if (node === assignLabel) inAssignment = true;
+    (inAssignment ? assignment : routeOverview).append(node);
+  }
+  assignment.prepend(el("h4", "Assign & reserve"));
+  card.replaceChildren(summary, routeOverview, assignment);
   $("plan-result").append(card);
 }
 $("planner-form").addEventListener("submit", async (event) => {
@@ -675,6 +731,7 @@ load().catch((e) => {
   $("connection").textContent = "Inventory connection unavailable";
   $("reserve-button").disabled = true;
   $("dashboard-kpis").classList.remove("skeleton");
+  $("dashboard-kpis").setAttribute("aria-busy", "false");
   $("dashboard-kpis").replaceChildren(
     el("p", "Unable to load the ledger. Use Refresh data to retry.", "empty"),
   );

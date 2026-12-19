@@ -1,13 +1,12 @@
-import { $, el, bars, activityList } from "./ui.js";
+import { $, el, bars, activityList, formatNumber, statusLabel } from "./ui.js";
 let snapshot;
 function metric(label, value, note, target) {
   const card = el("a", undefined, "kpi");
   card.href = `#${target}`;
   card.append(
     el("span", label, "kpi-label"),
-    el("strong", String(value)),
+    el("strong", formatNumber(value)),
     el("span", note, "kpi-note"),
-    el("span", "↗", "kpi-arrow"),
   );
   return card;
 }
@@ -17,6 +16,7 @@ export function renderDashboard(data) {
   if (!a) return;
   const blankets = a.byItem.find((x) => x.item === "Blankets");
   $("dashboard-kpis").classList.remove("skeleton");
+  $("dashboard-kpis").setAttribute("aria-busy", "false");
   $("dashboard-kpis").replaceChildren(
     ...[
       metric(
@@ -28,7 +28,7 @@ export function renderDashboard(data) {
       metric(
         "Available inventory",
         a.available,
-        "Blankets and jackets ready to allocate",
+        "Blankets & jackets",
         "inventory",
       ),
       metric(
@@ -37,12 +37,7 @@ export function renderDashboard(data) {
         `${a.pendingDeliveries} pending assignments`,
         "pickups",
       ),
-      metric(
-        "Marked delivered",
-        a.delivered,
-        "Recorded receipt; fictional network",
-        "analytics",
-      ),
+      metric("Marked delivered", a.delivered, "Recorded receipts", "analytics"),
       metric(
         "Critical shelter gaps",
         a.criticalShelters,
@@ -152,7 +147,7 @@ export function renderAnalytics(data) {
       "delivered",
       "cancelled",
     ].map((status) => ({
-      label: status.replaceAll("_", " "),
+      label: statusLabel(status),
       value: data.reservations.filter((r) => r.status === status).length,
     })),
     { unit: "assignments" },

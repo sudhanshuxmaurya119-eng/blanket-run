@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { handler } from '../lambda.mjs';
+import { readFile } from 'node:fs/promises';
 test('Lambda adapter serves the same interface as the local server',async()=>{
  const result=await handler({requestContext:{http:{method:'GET'}},rawPath:'/',headers:{}});
- assert.equal(result.statusCode,200);assert.match(result.body,/One trip\. More warmth\./);assert.match(result.headers['Content-Security-Policy'],/frame-ancestors 'none'/);
+ assert.equal(result.statusCode,200);assert.equal(result.body,await readFile(new URL('../public/index.html',import.meta.url),'utf8'));assert.match(result.headers['Content-Security-Policy'],/frame-ancestors 'none'/);
 });
 test('cloud mutations require access key before any database operation',()=>{
  const code=`import {route} from './router.mjs';

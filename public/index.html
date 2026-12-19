@@ -11,52 +11,81 @@
     <script type="module" src="/app.js"></script>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to workspace</a>
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#dashboard"
-        ><span class="logo">br<span>↗</span></span
-        ><span>blanket run<small>WINTER OPERATIONS / 2.0</small></span></a
-      >
-      <div class="nav-label">WORKSPACE</div>
+      <div class="brand-row">
+        <a class="brand" href="#dashboard" aria-label="Blanket Run overview"
+          ><span class="brand-mark" aria-hidden="true"
+            ><i></i><i></i><i></i></span
+          ><span>Blanket Run<small>Winter response</small></span></a
+        ><button
+          id="nav-close"
+          class="icon-button"
+          aria-label="Close navigation"
+        >
+          ×
+        </button>
+      </div>
       <nav aria-label="Workspace">
-        <a href="#dashboard"><span>◫</span>Overview</a
-        ><a href="#network"><span>⌖</span>Network</a
-        ><a href="#dispatch"><span>↗</span>Dispatch</a
-        ><a href="#inventory"><span>▤</span>Inventory</a
-        ><a href="#pickups"><span>⇄</span>Assignments</a
-        ><a href="#coordinator"><span>◎</span>Shelter reports</a
-        ><a href="#volunteers"><span>♧</span>Volunteers</a
-        ><a href="#analytics"><span>▥</span>Impact & analytics</a>
+        <div class="nav-label">Operations</div>
+        <a href="#dashboard">Overview</a><a href="#network">Network</a
+        ><a href="#dispatch">Plan a dispatch</a
+        ><a href="#pickups">Assignments</a>
+        <div class="nav-label">Records</div>
+        <a href="#inventory">Inventory</a
+        ><a href="#coordinator">Shelter reports</a
+        ><a href="#volunteers">Volunteers</a
+        ><a href="#analytics">Impact &amp; analytics</a>
       </nav>
       <div class="sidebar-note">
-        <span class="dot"></span> AWS inventory ledger
+        <span class="dot"></span> Demo workspace
         <p id="mode">Connecting…</p>
-        <p>Demo network · Delhi<br />Recorded items, not beneficiary claims.</p>
+        <p>Delhi, India · Fictional network</p>
       </div>
       <div class="sidebar-footer">
         <button id="theme-toggle" class="quiet">Switch to dark mode</button
         ><span>WINTER HACKS 2026</span>
       </div>
     </aside>
+    <button
+      id="nav-scrim"
+      class="nav-scrim"
+      aria-label="Close navigation"
+      tabindex="-1"
+      hidden
+    ></button>
     <div class="app-frame">
       <header class="topbar">
         <button
           id="menu-toggle"
           class="icon-button"
-          aria-label="Toggle workspace navigation"
+          aria-label="Open navigation"
+          aria-controls="sidebar"
+          aria-expanded="false"
         >
           ☰
         </button>
         <div>
-          <div class="eyebrow">BLANKET RUN / OPERATIONS</div>
+          <div class="eyebrow">
+            Workspace
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+          </div>
           <h1 id="page-title">Overview</h1>
         </div>
         <div class="top-actions">
-          <span class="demo">FICTIONAL DEMO</span
-          ><button id="refresh" class="quiet">Refresh data ↻</button
-          ><button id="open-access" class="primary">Sign in / access</button>
+          <span class="demo">Demo workspace</span
+          ><button id="refresh" class="quiet" aria-label="Refresh data">
+            Refresh data</button
+          ><button
+            id="open-access"
+            class="primary"
+            aria-label="Workspace access"
+          >
+            Workspace access
+          </button>
         </div>
       </header>
-      <main>
+      <main id="main-content" tabindex="-1">
         <div class="status-line">
           <span
             ><i class="dot"></i
@@ -65,41 +94,38 @@
           ><span id="identity-status">Public preview</span>
         </div>
         <div class="demo-banner">
-          <span class="banner-icon">i</span>
+          <strong class="demo-label">Demonstration</strong>
           <p>
-            All locations and counts are fictional. Cloud fixture timestamps
-            refresh hourly. Travel is estimated; handoffs are recorded, not
-            independently verified.
+            Fictional locations and quantities. Travel estimates and recorded
+            receipts are not independently verified.
           </p>
-          <a href="#analytics">Methodology ↗</a>
+          <a href="#analytics">How to read the data</a>
         </div>
         <p id="cloud-preview-notice" class="fine-print" hidden>
-          Explore and plan publicly. Sign in for volunteer/shelter workflows or
-          unlock coordinator access to manage demo records.
+          You’re viewing the public workspace. Sign in to manage assignments and
+          records.
         </p>
         <section class="view" id="dashboard" data-view="dashboard">
           <div class="welcome-strip">
             <div>
-              <div class="eyebrow">THE BIG PICTURE</div>
-              <h2>Warmth has a way forward.</h2>
-              <p>
-                Turn available essentials into a delivery that reaches the right
-                doorstep.
-              </p>
+              <div class="eyebrow">Delhi demonstration network</div>
+              <h2>Winter response overview</h2>
+              <p>Stock, shelter needs and delivery progress in one place.</p>
             </div>
-            <a href="#dispatch" class="primary">Plan a dispatch ↗</a>
+            <a href="#dispatch" class="primary">Plan a dispatch</a>
           </div>
           <div
             id="dashboard-kpis"
             class="kpi-grid skeleton"
             aria-live="polite"
+            aria-busy="true"
           ></div>
           <div class="dashboard-grid">
             <article class="panel">
               <div class="panel-heading">
                 <div>
-                  <div class="eyebrow">STOCK TO HANDOFF</div>
-                  <h3>Collection & delivery</h3>
+                  <div class="eyebrow">Inventory</div>
+                  <h3>Stock &amp; recorded deliveries</h3>
                 </div>
                 <select id="overview-item" aria-label="Dashboard item">
                   <option>Blankets</option>
@@ -113,7 +139,7 @@
               </p>
             </article>
             <article class="panel readiness">
-              <div class="eyebrow">NETWORK READINESS</div>
+              <div class="eyebrow">Report freshness</div>
               <div class="readiness-number">
                 <strong id="fresh-count">—</strong
                 ><span id="fresh-denominator">reports fresh</span>
@@ -125,16 +151,16 @@
             <article class="panel">
               <div class="panel-heading">
                 <div>
-                  <div class="eyebrow">CURRENT DEMAND</div>
-                  <h3>Where the gap remains</h3>
+                  <div class="eyebrow">Shelter needs</div>
+                  <h3>Unallocated demand</h3>
                 </div>
                 <a href="#coordinator" class="text-link">Update reports ↗</a>
               </div>
               <div id="demand-chart"></div>
             </article>
             <article class="panel">
-              <div class="eyebrow">RECENT ACTIVITY</div>
-              <h3>A trace for every handoff.</h3>
+              <div class="eyebrow">Activity</div>
+              <h3>Latest updates</h3>
               <div id="activity-feed"></div>
               <a href="#analytics" class="text-link"
                 >Full activity & impact →</a
@@ -153,26 +179,25 @@
         >
           <div class="section-top">
             <div>
-              <div class="eyebrow">01 / DISPATCH DESK</div>
-              <h2>One trip. More warmth.</h2>
+              <div class="eyebrow">Dispatch</div>
+              <h2>Plan the next run</h2>
             </div>
-            <span class="pill">Capacity-aware planning</span>
           </div>
           <p class="section-copy">
-            Choose what you can carry and the time you have from collection. See
-            the allocation before you commit.
+            Set your carrying capacity and time available. Compare the suggested
+            routes before reserving stock.
           </p>
           <form id="planner-form">
             <div class="planner-inputs">
               <div>
-                <label for="plan-item">ESSENTIALS</label
+                <label for="plan-item">Essentials</label
                 ><select id="plan-item">
                   <option>Blankets</option>
                   <option>Jackets</option>
                 </select>
               </div>
               <div>
-                <label for="capacity">CARRYING CAPACITY (ITEMS)</label
+                <label for="capacity">Carrying capacity (items)</label
                 ><input
                   id="capacity"
                   type="number"
@@ -183,7 +208,7 @@
                 />
               </div>
               <div>
-                <label for="minutes">TIME FROM COLLECTION (MINUTES)</label
+                <label for="minutes">Time from collection (minutes)</label
                 ><input
                   id="minutes"
                   type="number"
@@ -194,7 +219,7 @@
                 />
               </div>
               <div>
-                <label for="max-stops">MAXIMUM STOPS</label
+                <label for="max-stops">Maximum stops</label
                 ><select id="max-stops">
                   <option value="1">1 stop</option>
                   <option value="2">2 stops</option>
@@ -202,7 +227,7 @@
                   <option value="6">Up to 6</option>
                 </select>
               </div>
-              <button class="primary" id="plan-button">Find my run ↗</button>
+              <button class="primary" id="plan-button">Compare routes</button>
             </div>
           </form>
           <div id="plan-result" aria-live="polite">
@@ -235,25 +260,25 @@
         <section id="network" class="view network-section" data-view="network">
           <div class="section-top">
             <div>
-              <div class="eyebrow">02 / THE NEED RIGHT NOW</div>
-              <h2>Know what is still needed.</h2>
+              <div class="eyebrow">Network</div>
+              <h2>Collections &amp; shelter needs</h2>
             </div>
-            <span class="small">Unallocated · Reserved · Delivered</span>
+            <span class="small">Collections and shelters · Delhi</span>
           </div>
           <div class="network-toolbar">
             <label
-              >FIND A LOCATION<input
+              >Find a location<input
                 id="network-search"
                 type="search"
                 placeholder="Name or neighbourhood" /></label
             ><label
-              >TYPE<select id="network-type">
+              >Type<select id="network-type">
                 <option value="all">All locations</option>
                 <option value="supply">Collection points</option>
                 <option value="shelter">Shelters</option>
               </select></label
             ><label
-              >ESSENTIALS<select id="network-item">
+              >Essentials<select id="network-item">
                 <option value="all">All essentials</option>
                 <option>Blankets</option>
                 <option>Jackets</option>
@@ -291,15 +316,15 @@
               Manual pickups do not apply the planner's freshness filter.
             </p>
             <form id="run-form">
-              <label for="supply">COLLECTION POINT</label
+              <label for="supply">Collection point</label
               ><select id="supply" required></select>
               <div id="supply-detail" class="detail"></div>
-              <label for="shelter">DELIVER TO</label
+              <label for="shelter">Deliver to</label
               ><select id="shelter" required></select>
               <div id="shelter-detail" class="detail"></div>
               <div class="form-row">
                 <div>
-                  <label for="quantity">HOW MANY?</label
+                  <label for="quantity">How many?</label
                   ><input
                     id="quantity"
                     type="number"
@@ -311,7 +336,7 @@
                   />
                 </div>
                 <div>
-                  <label for="volunteer">VOLUNTEER ALIAS</label
+                  <label for="volunteer">Volunteer alias</label
                   ><input
                     id="volunteer"
                     minlength="2"
@@ -335,14 +360,13 @@
         <section class="view" data-view="inventory" id="inventory">
           <div class="section-top">
             <div>
-              <div class="eyebrow">INVENTORY LEDGER</div>
-              <h2>Know what can leave the shelf.</h2>
+              <div class="eyebrow">Inventory</div>
+              <h2>Collection stock</h2>
             </div>
-            <span class="pill">Atomic stock movements</span>
           </div>
           <p class="section-copy">
-            Record intake, inspect collection stock, or correct a count through
-            the report desk. Intake and history commit together.
+            Review available stock by collection point. Record new arrivals
+            here; correct existing counts in Shelter reports.
           </p>
           <div class="inventory-layout">
             <div class="panel">
@@ -358,16 +382,27 @@
                   <option>Jackets</option>
                 </select>
               </div>
-              <div class="table-wrap">
+              <p class="table-hint">
+                Scroll the table to see held stock, deliveries and report times.
+              </p>
+              <div
+                class="table-wrap"
+                role="region"
+                aria-label="Collection stock table"
+                tabindex="0"
+              >
                 <table>
+                  <caption class="sr-only">
+                    Available, held and delivered stock at each collection point
+                  </caption>
                   <thead>
                     <tr>
-                      <th>Collection point</th>
-                      <th>Essentials</th>
-                      <th>Available</th>
-                      <th>Held</th>
-                      <th>Delivered</th>
-                      <th>Report</th>
+                      <th scope="col">Collection point</th>
+                      <th scope="col">Essentials</th>
+                      <th scope="col">Available</th>
+                      <th scope="col">Held</th>
+                      <th scope="col">Delivered</th>
+                      <th scope="col">Report</th>
                     </tr>
                   </thead>
                   <tbody id="inventory-table"></tbody>
@@ -378,11 +413,11 @@
               </p>
             </div>
             <form id="intake-form" class="panel">
-              <div class="eyebrow">RECORD A COLLECTION</div>
-              <h3>New essentials received.</h3>
-              <label for="intake-supply">COLLECTION POINT</label
+              <div class="eyebrow">Inventory intake</div>
+              <h3>Record an intake</h3>
+              <label for="intake-supply">Collection point</label
               ><select id="intake-supply" required></select
-              ><label for="intake-quantity">QUANTITY RECEIVED</label
+              ><label for="intake-quantity">Quantity received</label
               ><input
                 id="intake-quantity"
                 type="number"
@@ -390,7 +425,7 @@
                 max="10000"
                 value="10"
                 required
-              /><label for="intake-reference">RECEIPT / DEMO REFERENCE</label
+              /><label for="intake-reference">Receipt / demo reference</label
               ><input
                 id="intake-reference"
                 minlength="2"
@@ -402,24 +437,24 @@
                 Use a fictional reference. Coordinator permission required.
               </p>
               <button class="primary full" id="intake-button">
-                Record intake →
+                Record intake
               </button>
             </form>
           </div>
           <article class="panel movement-panel">
-            <div class="eyebrow">MOVEMENT HISTORY</div>
-            <h3>Where stock came from and went.</h3>
+            <div class="eyebrow">Ledger</div>
+            <h3>Stock movement history</h3>
             <div id="movement-history"></div>
           </article>
         </section>
         <section class="view runs" id="pickups" data-view="pickups">
           <div class="section-top">
             <div>
-              <div class="eyebrow">04 / CLOSE THE LOOP</div>
-              <h2>The pickup board.</h2>
+              <div class="eyebrow">Assignments</div>
+              <h2>Pickup &amp; delivery board</h2>
             </div>
             <label class="filter-label" for="pickup-filter"
-              >SHOW<select id="pickup-filter">
+              >Show<select id="pickup-filter">
                 <option value="active">Active pickups</option>
                 <option value="mine">My assignments</option>
                 <option value="all">All history</option>
@@ -428,8 +463,8 @@
             >
           </div>
           <p class="section-copy">
-            Complete each stop after handoff. Cancel a pickup to release its
-            stock and restore unallocated demand.
+            Accept a pickup, confirm collection, then record the handoff. The
+            destination confirms receipt to complete delivery.
           </p>
           <div id="run-list"></div>
         </section>
@@ -440,22 +475,21 @@
         >
           <div class="section-top">
             <div>
-              <div class="eyebrow">03 / COORDINATOR DESK</div>
-              <h2>Plans are only as good as the reports.</h2>
+              <div class="eyebrow">Reports</div>
+              <h2>Update stock or shelter demand</h2>
             </div>
-            <span class="pill">Recorded in DynamoDB</span>
           </div>
           <p class="section-copy">
-            Reconfirm a collection count or update a shelter's outstanding need.
-            Existing reservations are protected; outdated forms are rejected.
+            Keep collection counts and shelter needs current. Items already held
+            for a delivery stay protected.
           </p>
           <div class="coordinator-grid">
             <form id="report-form">
-              <label for="report-entity">REPORT FOR</label
+              <label for="report-entity">Report for</label
               ><select id="report-entity" required></select>
               <p id="report-status" class="detail"></p>
               <label for="report-quantity" id="report-quantity-label"
-                >CURRENT COUNT</label
+                >Current count</label
               ><input
                 id="report-quantity"
                 type="number"
@@ -465,14 +499,14 @@
               />
               <p id="report-help" class="detail"></p>
               <div id="report-priority-group">
-                <label for="report-priority">COORDINATOR PRIORITY</label
+                <label for="report-priority">Priority</label
                 ><select id="report-priority">
                   <option>Urgent</option>
                   <option>High</option>
                   <option>Normal</option>
                 </select>
               </div>
-              <label for="report-operator">COORDINATOR ALIAS</label
+              <label for="report-operator">Reporting alias</label
               ><input
                 id="report-operator"
                 minlength="2"
@@ -486,18 +520,18 @@
                 stock.
               </div>
               <button class="primary full" id="report-button">
-                Confirm updated report <span>→</span>
+                Save report <span>→</span>
               </button>
             </form>
             <aside class="activity-panel">
               <div class="eyebrow">REPORT HISTORY</div>
-              <h3>What changed, and when.</h3>
+              <h3>Recent report changes</h3>
               <div id="report-history">
                 <p class="empty">No coordinator reports yet.</p>
               </div>
               <p class="fine-print">
-                Each report and its count update commit together. Repeated
-                requests keep a single history entry.
+                Every saved report has a history entry. Retrying does not create
+                a duplicate.
               </p>
             </aside>
           </div>
@@ -505,26 +539,26 @@
         <section class="view" data-view="volunteers" id="volunteers">
           <div class="section-top">
             <div>
-              <div class="eyebrow">VOLUNTEER DESK</div>
-              <h2>A clear assignment. A visible handoff.</h2>
+              <div class="eyebrow">Volunteers</div>
+              <h2>Volunteer workspace</h2>
             </div>
-            <a href="#pickups" class="primary">View assignments ↗</a>
+            <a href="#pickups" class="primary">View assignments</a>
           </div>
           <div class="coordinator-grid">
             <form id="volunteer-form" class="panel">
               <h3>Your volunteer profile</h3>
               <p class="section-copy">
-                Sign in to create a profile linked to your application identity.
-                Public signup grants volunteer access only.
+                Save your public alias and carrying capacity. Coordinators use
+                this profile when assigning a run.
               </p>
-              <label for="profile-alias">PUBLIC VOLUNTEER ALIAS</label
+              <label for="profile-alias">Public volunteer alias</label
               ><input
                 id="profile-alias"
                 minlength="2"
                 maxlength="40"
                 placeholder="e.g. Team Pine"
                 required
-              /><label for="profile-capacity">CARRYING CAPACITY</label
+              /><label for="profile-capacity">Carrying capacity</label
               ><input
                 id="profile-capacity"
                 type="number"
@@ -533,11 +567,11 @@
                 value="20"
                 required
               /><button id="profile-button" class="primary full">
-                Save my profile →
+                Save profile
               </button>
             </form>
             <article class="panel">
-              <div class="eyebrow">THE HANDOFF CHAIN</div>
+              <div class="eyebrow">Delivery workflow</div>
               <ol class="workflow-guide">
                 <li>
                   <strong>Reserve & assign</strong>
@@ -566,12 +600,10 @@
         <section class="view" data-view="analytics" id="analytics">
           <div class="section-top">
             <div>
-              <div class="eyebrow">MEASURE THE WORK, HONESTLY</div>
-              <h2>Every item has a trail.</h2>
+              <div class="eyebrow">Recorded operations</div>
+              <h2>Impact &amp; delivery records</h2>
             </div>
-            <button id="export-impact" class="primary">
-              Export impact report ↓
-            </button>
+            <button id="export-impact" class="primary">Export report</button>
           </div>
           <div id="analytics-summary" class="kpi-grid"></div>
           <div class="dashboard-grid">
@@ -588,8 +620,8 @@
               <div id="network-activity-chart"></div>
             </article>
             <article class="panel">
-              <div class="eyebrow">FORECAST READINESS</div>
-              <h3>Evidence before prediction.</h3>
+              <div class="eyebrow">Forecast readiness</div>
+              <h3>Demand forecast unavailable</h3>
               <p id="forecast-status"></p>
               <p class="fine-print">
                 An hourly synthetic timestamp is not an independent demand
@@ -598,14 +630,14 @@
             </article>
           </div>
           <article class="panel">
-            <div class="eyebrow">DISTRIBUTION ADVISOR</div>
-            <h3>Put available stock to work.</h3>
+            <div class="eyebrow">Distribution</div>
+            <h3>Stock coverage &amp; shortfalls</h3>
             <div id="distribution-advice"></div>
           </article>
           <article class="panel methodology">
             <h3>What these numbers mean</h3>
             <p>
-              All figures come from current DynamoDB demo data. Fulfillment =
+              Figures reflect the current demonstration records. Fulfillment =
               marked delivered ÷ (unallocated + held + marked delivered).
               Accounted stock = available + held + marked delivered. Active
               volunteers are distinct aliases or identities on open assignments;
@@ -624,8 +656,8 @@
         </section>
       </main>
       <footer class="app-footer">
-        <span>Blanket Run 2.0 · Winter Hacks</span
-        ><span>Recorded operations. Clear assumptions.</span>
+        <span>Blanket Run · Winter response</span
+        ><span>Fictional demonstration · AWS-backed ledger</span>
       </footer>
     </div>
     <dialog id="access-dialog">
@@ -641,7 +673,7 @@
         </button>
       </div>
       <p id="auth-explanation" class="section-copy">
-        Checking sign-in configuration…
+        Loading workspace access…
       </p>
       <p
         id="auth-notice"
@@ -651,15 +683,15 @@
         hidden
       ></p>
       <form id="identity-form">
-        <label for="auth-mode">ACTION</label
+        <label for="auth-mode">Action</label
         ><select id="auth-mode">
           <option value="signin">Sign in</option>
           <option value="signup">Create volunteer account</option>
           <option value="confirm">Confirm email</option></select
-        ><label for="auth-email">EMAIL</label
+        ><label for="auth-email">Email</label
         ><input id="auth-email" type="email" autocomplete="username" required />
         <div id="auth-password-group">
-          <label for="auth-password">PASSWORD</label
+          <label for="auth-password">Password</label
           ><input
             id="auth-password"
             type="password"
@@ -669,19 +701,19 @@
           />
         </div>
         <div id="auth-code-group" hidden>
-          <label for="auth-code">EMAIL VERIFICATION CODE</label
+          <label for="auth-code">Email verification code</label
           ><input id="auth-code" inputmode="numeric" />
         </div>
         <button id="auth-submit" class="primary full">Continue →</button>
         <p class="fine-print">
-          Tokens stay in this tab's memory. Coordinator and shelter roles are
-          assigned by an administrator.
+          Your coordinator can help you get access to a shelter or the dispatch
+          desk.
         </p>
       </form>
       <section id="cloud-access">
         <details>
           <summary>Coordinator access key (existing demo)</summary>
-          <label for="access-key">COORDINATOR ACCESS KEY</label
+          <label for="access-key">Coordinator access key</label
           ><input id="access-key" type="password" autocomplete="off" /><button
             type="button"
             id="unlock-access"
@@ -695,16 +727,13 @@
           </p>
         </details>
       </section>
-      <button type="button" id="signout" class="quiet">
-        Sign out / lock controls
-      </button>
+      <button type="button" id="signout" class="quiet">Sign out</button>
     </dialog>
     <dialog id="confirmation-dialog">
       <h2 id="confirmation-title">Confirm this action</h2>
       <p id="confirmation-description"></p>
       <div class="dialog-actions">
-        <button id="confirmation-cancel" class="quiet">
-          Keep current state</button
+        <button id="confirmation-cancel" class="quiet">Go back</button
         ><button id="confirmation-yes" class="primary">Confirm</button>
       </div>
     </dialog>

@@ -1,0 +1,150 @@
+{
+  "phone": [
+    {
+      "documentWidth": 375,
+      "page": "Overview",
+      "visibleViews": 1,
+      "width": 375
+    },
+    {
+      "documentWidth": 375,
+      "page": "Network",
+      "visibleViews": 1,
+      "width": 375
+    },
+    {
+      "documentWidth": 375,
+      "page": "Dispatch planning",
+      "visibleViews": 1,
+      "width": 375
+    },
+    {
+      "documentWidth": 375,
+      "page": "Inventory",
+      "visibleViews": 1,
+      "width": 375
+    },
+    {
+      "documentWidth": 375,
+      "page": "Assignments",
+      "visibleViews": 1,
+      "width": 375
+    },
+    {
+      "documentWidth": 375,
+      "page": "Shelter reports",
+      "visibleViews": 1,
+      "width": 375
+    },
+    {
+      "documentWidth": 375,
+      "page": "Volunteers",
+      "visibleViews": 1,
+      "width": 375
+    },
+    {
+      "documentWidth": 375,
+      "page": "Impact & analytics",
+      "visibleViews": 1,
+      "width": 375
+    }
+  ],
+  "tabletAndLaptop": [
+    {
+      "documentWidth": 753,
+      "page": "Overview",
+      "visibleViews": 1,
+      "width": 753
+    },
+    {
+      "documentWidth": 753,
+      "page": "Network",
+      "visibleViews": 1,
+      "width": 753
+    },
+    {
+      "documentWidth": 768,
+      "page": "Dispatch planning",
+      "visibleViews": 1,
+      "width": 768
+    },
+    {
+      "documentWidth": 753,
+      "page": "Inventory",
+      "visibleViews": 1,
+      "width": 753
+    },
+    {
+      "documentWidth": 768,
+      "page": "Assignments",
+      "visibleViews": 1,
+      "width": 768
+    },
+    {
+      "documentWidth": 768,
+      "page": "Shelter reports",
+      "visibleViews": 1,
+      "width": 768
+    },
+    {
+      "documentWidth": 768,
+      "page": "Volunteers",
+      "visibleViews": 1,
+      "width": 768
+    },
+    {
+      "documentWidth": 753,
+      "page": "Impact & analytics",
+      "visibleViews": 1,
+      "width": 753
+    },
+    {
+      "documentWidth": 1265,
+      "page": "Overview",
+      "visibleViews": 1,
+      "width": 1265
+    },
+    {
+      "documentWidth": 1265,
+      "page": "Network",
+      "visibleViews": 1,
+      "width": 1265
+    },
+    {
+      "documentWidth": 1280,
+      "page": "Dispatch planning",
+      "visibleViews": 1,
+      "width": 1280
+    },
+    {
+      "documentWidth": 1265,
+      "page": "Inventory",
+      "visibleViews": 1,
+      "width": 1265
+    },
+    {
+      "documentWidth": 1280,
+      "page": "Assignments",
+      "visibleViews": 1,
+      "width": 1280
+    },
+    {
+      "documentWidth": 1265,
+      "page": "Shelter reports",
+      "visibleViews": 1,
+      "width": 1265
+    },
+    {
+      "documentWidth": 1265,
+      "page": "Volunteers",
+      "visibleViews": 1,
+      "width": 1265
+    },
+    {
+      "documentWidth": 1265,
+      "page": "Impact & analytics",
+      "visibleViews": 1,
+      "width": 1265
+    }
+  ]
+}

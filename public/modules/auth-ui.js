@@ -63,10 +63,17 @@ export async function initAuth() {
     toast("Signed out and coordinator key cleared.");
   };
   $("auth-mode").onchange = () => {
+    const mode = $("auth-mode").value;
+    $("auth-submit").textContent = {
+      signin: "Sign in",
+      signup: "Create volunteer account",
+      confirm: "Confirm email",
+    }[mode];
     $("auth-code-group").hidden = $("auth-mode").value !== "confirm";
     $("auth-password-group").hidden = $("auth-mode").value === "confirm";
     $("auth-password").required = $("auth-mode").value !== "confirm";
   };
+  $("auth-mode").onchange();
   $("identity-form").onsubmit = async (event) => {
     event.preventDefault();
     if (!config?.enabled) {
@@ -116,7 +123,7 @@ export async function initAuth() {
           );
         }
         $("access-dialog").close();
-        toast("Signed in. Permissions are checked by the server.");
+        toast("You’re signed in. Your workspace permissions are ready.");
       }
     } catch (error) {
       feedback(error.message, true);
@@ -128,8 +135,8 @@ export async function initAuth() {
     config = await request("/api/auth/config");
     $("identity-form").hidden = !config.enabled;
     $("auth-explanation").textContent = config.enabled
-      ? "Individual accounts use Amazon Cognito. Shelter and coordinator permissions come from administrator-managed groups."
-      : "Individual Cognito sign-in is not configured here. Local development uses its coordinator context; cloud demo access uses the existing key.";
+      ? "Sign in to manage your assignments and records. New accounts have volunteer access. Shelter and coordinator access is assigned by an administrator."
+      : "This local preview uses coordinator access. Individual sign-in is available on the live workspace.";
     await identify();
   } catch (error) {
     feedback(error.message, true);
