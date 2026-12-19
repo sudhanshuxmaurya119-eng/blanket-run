@@ -1,74 +1,75 @@
-# Blanket Run — One trip. More warmth.
+# Blanket Run 2.0 — One trip. More warmth.
 
-A Winter Hacks project started December 19, 2026. Blanket Run helps a winter donation coordinator turn available essentials into a feasible volunteer run: **carrying capacity + time budget + fresh shelter reports → an explained allocation → atomic reservations → per-stop delivery tracking**.
+A Winter Hacks humanitarian logistics demo: **fresh shelter reports + available stock + volunteer constraints → explained route alternatives → atomic allocation → recorded receipt**.
 
-[Live AWS demo](https://iw1rpxjq9b.execute-api.ap-south-1.amazonaws.com/) · [Public source](https://github.com/sudhanshuxmaurya119-eng/blanket-run) · [Demo script](docs/DEMO-SCRIPT.md) · [Validation](docs/VALIDATION.md) · [AWS deployment draft](docs/AWS-DEPLOYMENT.md)
+[Live AWS app](https://iw1rpxjq9b.execute-api.ap-south-1.amazonaws.com/) · [Source](https://github.com/sudhanshuxmaurya119-eng/blanket-run) · [Demo script](docs/DEMO-SCRIPT.md) · [Validation](docs/VALIDATION.md) · [Delivery and limitations](docs/2.0-DELIVERY.md) · [AWS setup](docs/AWS-DEPLOYMENT.md)
 
-## The problem and the working feature
+All locations, stock, shelter requirements and activity are **fictional demo records**. Item totals and receipt events are not measured beneficiary impact.
 
-A collection drive has blankets, several shelters still need them, and a volunteer can carry only so much. A list of stock does not say which run is useful. Two volunteers can also promise the same bundle.
+## What works
 
-The dispatch desk searches a small network for one collection point and multiple shelter stops. It allocates carrying capacity to coordinator priorities, fits an estimated travel-time budget and excludes reports older than four hours. Each recommendation shows the quantities, route order, report timestamps and allocation rules. A volunteer can reserve the entire run; collection stock, all shelter allocations and all pickup records commit together in DynamoDB. If stock changes, the whole reservation fails. Retrying the same request cannot create duplicate pickups.
+- Eight responsive views with navy/ice/orange styling, light/dark mode, live data refresh and accessible chart selection.
+- Leaflet network with collection/shelter markers, search, item/type filters, location briefs, selected-location highlighting, zoom/reset and straight-line route overlays.
+- Urgency-weighted dispatch with carrying capacity, time budget, maximum stops, ranked alternatives, coverage and capacity utilization. Registered assignment checks the volunteer's declared carrying capacity.
+- DynamoDB transactions prevent overlapping stock claims. Stable request IDs make intake, reports and reservations retry-safe.
+- Inventory intake, low-stock labels, collection tables and movement history. Report updates preserve existing reservations and reject stale forms.
+- Cognito volunteer accounts; administrator-managed coordinator and shelter groups. Owned lifecycle: reserve → accept → pickup → report handoff → destination receipt. Cancellation/confirmed return restores stock and demand. Legacy coordinator delivery override remains available and audited.
+- Server-derived dashboard and analytics: accounted stock, availability, held stock, recorded delivery, pending assignments, shelter gaps, volunteer activity, surplus/shortfall and item-matched coverage. JSON impact report export includes methodology. Forecasts remain unavailable without independent history.
 
-The pickup board tracks each stop separately and filters active pickups from history. Cancellation restores stock and demand; delivery closes the stop. Coordinators can update a shelter's outstanding need or unreserved collection stock. Each update preserves held reservations, rejects outdated count/timestamp snapshots, and writes an audit entry in the same transaction. A report change invalidates the displayed plan so the volunteer can replan. A manual single-pickup workflow is also available.
+## Run locally on Windows
 
-## Run on Windows
-
-Requires Node.js 22+, Java 17+ and internet for the first installation. No AWS account or payment is needed for the local demo.
+Node.js 22+, Java 17+, internet for installation. Local development needs no AWS account.
 
 ```powershell
 npm ci
 powershell -ExecutionPolicy Bypass -File scripts/start-dynamodb.ps1
 ```
 
-Leave that database terminal running. In another terminal:
+Keep the database terminal open. In another terminal:
 
 ```powershell
 npm run seed
 npm start
 ```
 
-Open http://127.0.0.1:3000. Seeding adds missing fictional records and preserves existing quantities. For an older local database, or reports that have aged out, explicitly reconfirm the six fictional reports:
+Open http://127.0.0.1:3000. Local development uses a clearly labelled coordinator context. Seeding adds missing fictional fixtures and preserves quantities. Reconfirm old fixture timestamps with `node scripts/confirm-demo-reports.mjs`; this does not reset stock.
 
 ```powershell
-node scripts/confirm-demo-reports.mjs
-```
-
-That command changes only demo location/report metadata; it does not restore stock. Stop the app and database with Ctrl+C in their terminals. Local data persists in ignored `.local/dynamodb`.
-
-```powershell
+npm run build
 npm test
 ```
 
-Eight checks cover capacity allocation, stale reports, infeasible routes, competing claims, multi-stop transactions, repeated requests, changed recommendations, delivery/cancellation, the Lambda adapter cloud write authentication, and safe coordinator report updates. Database tests require a running DynamoDB Local instance and seeded table. Multi-stop tests use a separate disposable table; reservation tests remove only their own records.
+Build validates JavaScript, UTF-8, HTML IDs and local assets. Ten tests cover planner constraints, transactional concurrency/deduplication, safe report updates, ownership/roles and receipt-based stock conservation. Database tests require DynamoDB Local and a seeded table. Tests use disposable fixtures/tables and clean up their own records.
 
-## Where AWS fits
+## AWS architecture
 
-**Deployed and tested in Mumbai (ap-south-1):** API Gateway HTTP API → Lambda (Node.js 22) → DynamoDB. CloudWatch retains logs for seven days. A table-scoped IAM role allows the function to read and transact on its inventory table. The SAM stack is named `blanket-run`.
+```mermaid
+flowchart LR
+  Browser -->|HTTPS| API[API Gateway HTTP API]
+  API --> App[Lambda: UI / API / planner]
+  App --> DB[(DynamoDB ledger)]
+  Browser -->|Individual sign in| Cognito[Amazon Cognito]
+  Cognito -. verified access token .-> App
+  Timer[EventBridge hourly demo heartbeat] --> App
+  App --> Logs[CloudWatch: 7 day logs]
+```
 
-EventBridge triggers an hourly **fictional-feed heartbeat** so the sample reports remain available for judges. It updates timestamps only for six explicitly marked demo fixtures; it never changes stock or demand and does not verify real shelter conditions. The handler was tested by direct invocation; the recurring rule is configured separately.
+Deployed in Mumbai, ap-south-1, using the existing `blanket-run` SAM stack. The Lambda role is scoped to its inventory table; deployment artifacts stay in a private S3 bucket. No AWS credential or coordinator secret is included in frontend code or Git.
 
-The live cloud check confirmed: unauthorized mutations return 401; a two-shelter dispatch reserves exactly 40 items; repeating its request creates no duplicate; cancellation restores every count. Read-only preview and route planning are public. Coordinator actions require an access key held in the browser tab's memory. The key is not in Git or the public app bundle. This is shared demo access, not individual volunteer authentication.
+Public preview and planning require no login. **Sign in / access** supports individual Cognito accounts or the existing coordinator demo key. Tokens and the key stay in current-tab memory. New signups have volunteer access; admins grant shelter/coordinator groups. See the deployment guide for role setup. Real Cognito role/lifecycle API checks passed using synthetic accounts that were subsequently removed. Real email signup delivery has not been verified.
 
-The owner has a verified Builder Center profile and an active AWS Free-plan project with initial $100 credits. The organizer's separate $100 credit request was submitted; it has not been received or redeemed. [Deployment details](docs/AWS-DEPLOYMENT.md) · [Cloud evidence](docs/CLOUD-EVIDENCE.json).
+EventBridge refreshes timestamps only for the six marked fictional fixtures. It never changes quantities or verifies real conditions. DynamoDB Local uses the same router, planner and transactional operations. There is no in-memory fallback.
 
-DynamoDB Local remains supported for development; the same router, SDK transactions and planner run locally and in Lambda. No in-memory database fallback exists.
+## Rules and practical limits
 
-## Allocation rules and limits
+The planner searches at most six matching shelters and one source per run. It maximizes urgency-weighted item counts (Urgent ×3, High ×2, Normal ×1), then prefers lower estimated time. Reports older than four hours or missing coordinates are excluded. Routes use straight-line distance at 15 km/h plus five minutes per stop, starting at collection. They exclude travel to collection and the return trip. Opening hours, roads, traffic and conditions need independent checks.
 
-- Exhaustively examines subsets and route orders for at most six matching shelters and one collection point per run.
-- Maximizes allocated items weighted by coordinator priority: Urgent ×3, High ×2, other ×1. Equal scores prefer lower estimated time, then more items. This score is **not people helped** or a health assessment.
-- Uses straight-line distance at 15 km/h plus five minutes per stop. Time starts at collection and excludes arrival there and a return trip. This is **not live road navigation**; opening hours, traffic and conditions must be checked separately.
-- Reports must have a timestamp no more than four hours old and valid coordinates. Missing information is excluded, not invented. The coordinator desk accepts fictional report updates and records an audit entry. It does not independently verify real stock.
-- The original manual reservation workflow does not use the planner's report-freshness filter.
-- All entities, quantities and coordinates are fictional. There are no live shelter integrations, weather feeds, messages, verified deliveries or measured community outcomes.
-- Local access is shared. The optional cloud key is demo access control, not individual volunteer authentication. A real pilot needs partner validation, authenticated roles and report/stock intake.
-- A reservation holds stock until delivery or cancellation; there is no expiry worker.
+Accounted stock means available + held + marked delivered; it is not a historical collection counter. Manual pickups retain the original behavior and do not apply the planner freshness filter. The small demo scans the table for aggregates; production scale needs indexed queries, pagination, operational monitoring and partner privacy safeguards. There is no automatic reservation expiry or push synchronization. Sessions require signing in again after expiry; password recovery UI is not implemented.
 
-## Submission status
+No real NGO partnerships, verified deliveries, observed travel, weather intelligence or beneficiary outcomes are claimed. A pilot needs validated partners and measured outcomes. The app is deployed; demo video upload and final hackathon submission remain pending.
 
-Public source is published. YouTube demo and hackathon submission are pending. Student verification was confirmed on the correct college-linked Builder Center account. The earlier attempt-limit error concerned a different account. The organizer's $100 credit request is submitted; credits are not yet received or redeemed.
+## Attribution
 
-AI tool used: OpenAI Codex for implementation, original CSS design, documentation and verification. AWS SDK for JavaScript v3 is Apache-2.0. DynamoDB Local is separately downloaded from AWS, subject to AWS terms, and is not redistributed. System fonts; no external images. Project code is MIT licensed.
+Project code: MIT. AWS SDK for JavaScript v3: Apache-2.0. `aws-jwt-verify`: Apache-2.0. Leaflet: BSD-2-Clause, licence included in `public/vendor/LICENSE`. Map data/tiles: © OpenStreetMap contributors, attribution retained. System fonts; no external hero images. DynamoDB Local is downloaded separately from AWS and is not redistributed. OpenAI Codex assisted with implementation, design, documentation and verification. Started December 19, 2026 during Winter Hacks.
 
-References: [event rules](https://www.wemakedevs.org/aws/winter/rules), [DynamoDB Local](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.DownloadingAndRunning.html), [transactions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transactions.html).
+[Event rules](https://www.wemakedevs.org/aws/winter/rules) · [DynamoDB transactions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transactions.html) · [OSM tile policy](https://operations.osmfoundation.org/policies/tiles/)

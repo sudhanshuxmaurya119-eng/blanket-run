@@ -8,6 +8,60 @@ Parameters:
     MinLength: 32
     Description: Random coordinator access key. Never put this value in Git or the video.
 Resources:
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      UserPoolName: BlanketRunMembers
+      UsernameAttributes: [email]
+      UsernameConfiguration:
+        CaseSensitive: false
+      AutoVerifiedAttributes: [email]
+      UserPoolTier: LITE
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 12
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+  UserClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      PreventUserExistenceErrors: ENABLED
+      ExplicitAuthFlows: [ALLOW_USER_PASSWORD_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      AccessTokenValidity: 60
+      IdTokenValidity: 60
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+  CoordinatorGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      UserPoolId: !Ref UserPool
+      GroupName: Coordinators
+  ShelterNightGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      UserPoolId: !Ref UserPool
+      GroupName: Shelter_shelter-night
+  ShelterFamilyGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      UserPoolId: !Ref UserPool
+      GroupName: Shelter_shelter-family
+  ShelterOutreachGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      UserPoolId: !Ref UserPool
+      GroupName: Shelter_shelter-outreach
   Inventory:
     Type: AWS::DynamoDB::Table
     DeletionPolicy: Retain
@@ -25,8 +79,8 @@ Resources:
     Properties:
       StageName: '$default'
       DefaultRouteSettings:
-        ThrottlingBurstLimit: 4
-        ThrottlingRateLimit: 2
+        ThrottlingBurstLimit: 30
+        ThrottlingRateLimit: 10
   App:
     Type: AWS::Serverless::Function
     Properties:
@@ -40,6 +94,8 @@ Resources:
           DB_MODE: aws
           TABLE_NAME: !Ref Inventory
           DISPATCH_TOKEN: !Ref DispatchToken
+          COGNITO_USER_POOL_ID: !Ref UserPool
+          COGNITO_CLIENT_ID: !Ref UserClient
       Policies:
         - Version: '2012-10-17'
           Statement:
@@ -74,6 +130,10 @@ Resources:
       LogGroupName: !Sub '/aws/lambda/${App}'
       RetentionInDays: 7
 Outputs:
+  UserPoolId:
+    Value: !Ref UserPool
+  UserClientId:
+    Value: !Ref UserClient
   DemoUrl:
     Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}/'
   FunctionName:

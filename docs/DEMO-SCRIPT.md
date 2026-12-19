@@ -1,17 +1,20 @@
-# Demo recording plan — target 2:50, strictly under 3 minutes
+# Blanket Run 2.0 — recording plan, target 2:50
 
-Show the actual app, DynamoDB runtime and test output. Keep identity details, access keys and reward codes out of the recording. All demo entities and activity are fictional.
+Use the deployed app and fictional data. Keep keys, passwords, email addresses and reward codes out of recordings. Check the event's current video limit before upload.
 
-**0:00–0:20 — A specific volunteer decision.** “A winter donation drive has blankets, several shelters need them, and a volunteer has limited carrying capacity. Blanket Run turns fresh reports into a feasible dispatch and prevents overlapping claims.” Show the compact network-readiness dashboard and totals.
+Before recording: confirm fixture freshness, create/confirm a volunteer account, save a fictional alias/capacity, and have the administrator assign the appropriate shelter role to a separate account. Pre-sign-in separate tabs for coordinator, volunteer and destination shelter; keep access dialogs closed. Use a 10-item, one-stop run so the handoff chain fits the time limit. Do not expose the AWS account console or personal identifiers unnecessarily.
 
-**0:20–0:50 — Plan with constraints.** Set Blankets, capacity 40, time 60. Generate the route. Show two shelter allocations and the disclosed travel estimate. Explain that urgent demand receives more weight; item counts are not a measure of people helped.
+| Time | Show | Explain |
+| --- | --- | --- |
+| 0:00–0:20 | Dashboard KPIs, inventory and urgent demand | A donation pile needs a feasible allocation; all displayed data is fictional. Accounted stock is not measured human impact. |
+| 0:20–0:40 | Map search, shelter marker and collection brief | Stock, demand and timestamps are in one shared network view. |
+| 0:40–1:10 | Capacity 10, time 60, max stops 1; compare alternatives | Priority-weighted allocation respects declared constraints; distance/time are straight-line estimates. Show coverage and utilization. |
+| 1:10–1:30 | Assign the registered volunteer and reserve | Actual DynamoDB transaction holds stock and shelter allocation together; retries cannot double-book. |
+| 1:30–2:05 | Volunteer accepts and confirms pickup; reports handoff | Each action checks identity and ownership. Reporting a handoff leaves items held. |
+| 2:05–2:20 | Destination shelter confirms received | Only the destination role or coordinator can close receipt; delivered totals now change. |
+| 2:20–2:40 | Updated inventory, analytics, activity and export | The audit trail and quantities reconcile. Highlight surplus/shortfall and honest forecast readiness. |
+| 2:40–2:50 | Architecture and passing checks | API Gateway → Lambda → DynamoDB, Cognito roles, EventBridge fictional heartbeat, CloudWatch. Ten local tests and real cloud role/lifecycle checks passed. |
 
-**0:50–1:20 — Demand changes.** At Coordinator, change an urgent shelter's outstanding need and confirm using a demo alias. Show history and the invalidated old plan. Generate again and show the allocation adapt. Do not describe a fictional report as a real stock check.
+If only coordinator access is ready, demonstrate the coordinator confirmation path and explicitly call it a coordinator override. Do not impersonate separate volunteer/shelter users. Real Cognito role tests are documented separately; a configured login form alone is not evidence of real participant onboarding.
 
-**1:20–1:50 — Hold and close the run.** Reserve the entire run. Show active pickups and inventory totals. Cancel one stop; show only that quantity restored. Mark the remaining stop delivered. Explain that a demand report cannot erase reserved items without cancelling the affected pickup.
-
-**1:50–2:30 — AWS and failure behavior.** Show the live AWS endpoint, the Lambda/DynamoDB console, `dispatch.mjs` and `reports.mjs`. “These execute actual DynamoDB transactions, not an in-memory mock. All shelter allocations and stock commit together. A changed plan is rejected; retrying one request cannot create another booking.” Run `npm test` and show eight checks passing, including concurrent claims and report preservation.
-
-**2:30–2:50 — Deployment truth and next step.** Show the SAM architecture: API Gateway → Lambda → DynamoDB, with CloudWatch and scoped IAM. If still local, say so clearly. The app is deployed in Mumbai. Show the live cloud smoke-test output and explain EventBridge's hourly fictional-feed refresh. End on the app: “Our next step is partner-verified reports and individual volunteer access before a real pilot.”
-
-Before recording, ensure reports are fresh through the coordinator desk. The local QA database retains labelled fictional history. Upload the finished recording to YouTube as public or unlisted; check signed-out access and duration before submission.
+Finish: “Next we need partner-verified reports and observed delivery outcomes for a real pilot.” Upload the finished video as public/unlisted, verify signed-out viewing and duration, then complete the hackathon submission with the live URL and public source. Those publishing steps are still pending.

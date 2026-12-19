@@ -1,51 +1,36 @@
-# Validation — December 19, 2026
+# Validation — Blanket Run 2.0
 
-## Current checks
+December 19, 2026. [Detailed phase delivery and boundaries](2.0-DELIVERY.md).
 
-`npm test`: **7 passed, 0 failed**, against the actual official DynamoDB Local runtime where applicable.
+| Check | Result |
+| --- | --- |
+| `npm run build` | Passed: syntax, UTF-8, unique IDs, referenced local assets |
+| `npm test` | 10 passed, 0 failed, including eight preserved baseline tests |
+| `npm audit` | No known vulnerabilities at implementation time |
+| `cfn-lint template.yaml --regions ap-south-1` | Passed |
+| CloudFormation update | Completed with Cognito and existing API/Lambda/table preserved |
+| Real Cognito API smoke | Passed: roles, shelter scope, denied mutations, deduplicated intake/reservation, full receipt lifecycle, stock conservation |
+| QA cleanup | Exact synthetic records, users and temporary group removed |
+| Browser workflows | Dashboard, map/filter/search, alternatives, intake, profile, dispatch, acceptance, pickup, coordinator delivery, demand report, analytics and JSON download exercised |
+| Responsive | Desktop and 390×844 phone, mobile navigation and no document horizontal overflow checked |
+| Themes | Light and dark visually checked |
+| Console | No captured errors after correcting OSM referrer policy |
+| Empty state | Nonmatching inventory search displayed an explicit empty state |
+| Unavailable service | With local server stopped, refresh displayed a fetch error and re-enabled its button; existing records stayed visible |
+| Recovery | Restarted local server and reloaded successfully with existing inventory/history intact |
+| Access feedback | Deployed invalid-key check returned an expected rejection and displayed the message inside the access dialog; sign-out cleared the field |
 
-- Planner: carrying capacity, urgency-weighted distribution across stops, exclusion of stale/missing reports, missing coordinates, incompatible items and infeasible time budgets.
-- Existing reservation integration: two concurrent 7-item claims against 10 stock yield one success; cancellation, delivery and repeated transitions conserve quantities.
-- Multi-stop integration: allocation to two shelters commits together; identical request retry does not reserve twice; changed recommendations and reused request IDs with different payloads are rejected; cancelling stops restores their quantities. Uses an isolated disposable table.
-- Lambda adapter: serves the same interface; cloud mutations reject missing/wrong keys before database access, malformed authenticated requests and foreign origins.
+Database integration tests cover competing reservations, concurrent identical request IDs, single application of cancellation/delivery, all-or-nothing multi-stop dispatch, changed-plan rejection, stale report forms and protected held quantities. Platform tests verify assignment ownership and that volunteer handoff alone does not count as delivery.
 
-`cfn-lint template.yaml --regions ap-south-1`: passed static validation. At the initial validation stage, cloud behavior was not verified; the live deployment checks below supersede that status.
+The cloud role smoke uses actual Cognito tokens and the deployed HTTPS API. Its disposable collection begins with five items; retrying a two-item intake yields seven accounted items, and a one-item receipt leaves six available plus one delivered. Repeating receipt returns 409. No real delivery occurred. Evidence is sanitized; passwords/tokens are never logged.
 
-`npm pack --dry-run --json`: confirmed local database binaries/data, Git files and local configuration are excluded from the package.
+Reproduce cloud checks only against the authorized fictional demo:
 
-## Browser evidence
+```powershell
+node scripts/cloud-smoke.mjs https://iw1rpxjq9b.execute-api.ap-south-1.amazonaws.com/
+node scripts/cloud-role-smoke.mjs https://iw1rpxjq9b.execute-api.ap-south-1.amazonaws.com/
+```
 
-The dispatch desk recommended 40 blankets across two shelters, estimated at 23 minutes over a 3.11 km straight-line route. Allocation: 25 urgent-demand blankets and 15 high-priority-demand blankets.
+The first restores quantities by cancelling its own pickups. The second uses the named AWS CLI profile to create and remove exact synthetic identities and rows. Generated evidence is under ignored `artifacts/`; published sanitized evidence is in `CLOUD-EVIDENCE.json` and `CLOUD-ROLES.json`.
 
-Starting local totals: stock 85, unfilled need 70, reserved 0, delivered 10 (earlier fictional QA).
-
-- Reserve whole run → stock 45, unfilled need 30, reserved 40, delivered 10. Two pickup records appear.
-- Cancel 25-item stop → stock 70, need 55, reserved 15.
-- Cancel remaining 15-item stop → stock 85, need 70, reserved 0.
-
-No real deliveries occurred. The local database retains cancelled QA pickups and an earlier fictional delivered record. Screens were inspected at a narrow responsive width; dedicated device/browser compatibility testing is not complete.
-
-Public repository is published. Student verification is unconfirmed after a SheerID limit error. At that stage YouTube recording, cloud deployment and submission were pending; see the later cloud deployment section.
-
-## Coordinator and dashboard upgrade
-
-Eight automated checks now pass. Added integration coverage for stale coordinator forms, preservation of reserved quantities, and retry-safe report history. The coordinator update and audit entry are written atomically.
-
-Browser verification: changed the fictional urgent shelter outstanding need from 25 to 30. The total unallocated count changed from 70 to 75; report history showed 25 → 30 under alias Desk QA. The current plan was invalidated. Regenerating a 40-item route allocated 30 urgent blankets and 10 high-priority blankets, replacing the earlier 25/15 allocation. The travel estimate remained 23 minutes. No real report or delivery is represented.
-
-Student verification is now confirmed on the correct college-linked AWS Builder Center account. The earlier SheerID error belonged to another account. The $100 organizer credit request was submitted successfully and the page displayed Your response is in. Credit delivery/redemption and application cloud deployment remain pending.
-
-## Live AWS deployment — December 19
-
-The application is now deployed on API Gateway, Lambda and DynamoDB in ap-south-1. The CloudFormation stack completed successfully. CloudWatch logs have seven-day retention; the private deployment bucket blocks public access.
-
-Live endpoint: https://iw1rpxjq9b.execute-api.ap-south-1.amazonaws.com/
-
-Real HTTPS smoke checks passed: unauthenticated mutation 401; 40 items reserved across two shelters; identical request retry returned the same dispatch; no duplicate pickups; all quantities restored after cancelling the QA pickups. Sanitized evidence is committed in CLOUD-EVIDENCE.json; credentials and the coordinator key remain ignored.
-
-EventBridge's hourly synthetic-feed rule is configured. The handler was directly invoked for verification and refreshed the six marked fixtures without changing counts. Actual timed invocation is not yet claimed. This feed is explicitly fictional, not independent stock confirmation.
-
-The owner now has an active Free-plan AWS project with $100 initial credits. Student verification is confirmed. The organizer credit request is submitted but separate credit delivery/redemption remains pending. YouTube recording and final hackathon submission are still pending.
-
-Browser verification of the final HTTPS app confirmed AWS cloud inventory connected, the public-preview access notice, six fresh fictional reports, and a 40-item, two-stop route (35 urgent / 5 high-priority items). Desktop layout was visually inspected. The live app is left running for the hackathon; coordinator write access remains protected.
-
+Not verified: real inbox email signup/confirmation, password recovery, exhaustive browser/device compatibility, independent shelter/beneficiary outcomes, production load, and road travel accuracy. The UI has no reliable forecast until sufficient independently observed history exists. YouTube upload and final submission are pending.

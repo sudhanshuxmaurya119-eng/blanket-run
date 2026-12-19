@@ -22,7 +22,9 @@ test('coordinator reports preserve reservations, reject stale forms and keep a r
   let current=(await state()).shelters[0];
   await assert.rejects(()=>confirmReport({...report,quantity:6,expectedState:snapshot(current)}),{status:409});
   const valid={...report,expectedState:snapshot(current)};
-  const first=await confirmReport(valid),second=await confirmReport(valid);assert.equal(first.id,second.id);
+  const reporter={sub:'test-coordinator-subject',role:'coordinator'};
+  const first=await confirmReport(valid,reporter),second=await confirmReport(valid,reporter);assert.equal(first.id,second.id);
+  assert.equal(first.actor,reporter.sub);assert.equal(first.role,reporter.role);
   const result=await state();current=result.shelters[0];assert.equal(current.needed,3);assert.equal(current.reserved,7);assert.equal(current.priority,'Urgent');assert.equal(result.reports.length,1);
   assert.equal(result.reports[0].previousQuantity,15);assert.equal(result.reports[0].quantity,10);
   await assert.rejects(()=>confirmReport({...valid,requestId:randomUUID()}),{status:409});
